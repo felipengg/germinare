@@ -19,6 +19,6 @@ Sistema web para gestionar pacientes, turnos y tratamientos de una clínica de f
 
 ## Alcance de esta copia
 
-Esta copia de portfolio no incluye el historial del repositorio original, credenciales, una base de datos existente ni documentos cargados. Usá únicamente datos ficticios para la demo. Las integraciones externas requieren la configuración indicada en `.env.example` y acceso autorizado a los servicios. Para configurarlas, copiá `.env.example` como `.env`; mantené ese archivo fuera de Git. Pasá `DJANGO_SECRET_KEY` como variable de entorno al iniciar Django si querés reemplazar la clave de desarrollo.
+Esta copia de portfolio no incluye el historial del repositorio original, credenciales, una base de datos existente ni documentos cargados. Usá únicamente datos ficticios para la demo. La configuración de desarrollo no es apta para exponer el servidor a Internet. Las integraciones externas requieren la configuración indicada en `.env.example` y acceso autorizado a los servicios. Para configurarlas, copiá `.env.example` como `.env`; mantené ese archivo fuera de Git. Pasá `DJANGO_SECRET_KEY` como variable de entorno al iniciar Django si querés reemplazar la clave de desarrollo.
 
 La autoría del código corresponde al equipo de TTPS 2025, Grupo 8. Esta copia no se presenta como un trabajo individual.
