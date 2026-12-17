@@ -1,0 +1,461 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Términos Médicos CIE-10{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/terminos-medicos-autocomplete.css' %}">
+<style>
+  .terminos-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+
+  .page-header {
+    margin-bottom: 30px;
+    padding-bottom: 20px;
+    border-bottom: 2px solid var(--primary-color);
+  }
+
+  .page-header h1 {
+    color: var(--primary-color);
+    font-size: 2rem;
+    margin-bottom: 10px;
+  }
+
+  .page-header p {
+    color: #666;
+    font-size: 1rem;
+  }
+
+  .search-section {
+    background: white;
+    padding: 30px;
+    border-radius: var(--radius-lg);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    margin-bottom: 30px;
+  }
+
+  .search-box {
+    position: relative;
+  }
+
+  .search-input {
+    width: 100%;
+    padding: 15px 20px;
+    font-size: 1rem;
+    border: 2px solid #ddd;
+    border-radius: var(--radius-md);
+    transition: all 0.3s ease;
+  }
+
+  .search-input:focus {
+    border-color: var(--primary-color);
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+  }
+
+  .search-help {
+    margin-top: 10px;
+    font-size: 0.9rem;
+    color: #666;
+  }
+
+  .results-section {
+    background: white;
+    padding: 30px;
+    border-radius: var(--radius-lg);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  }
+
+  .results-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #eee;
+  }
+
+  .results-count {
+    font-size: 1.1rem;
+    color: #333;
+    font-weight: 500;
+  }
+
+  .results-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .results-table thead {
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+  }
+
+  .results-table th {
+    padding: 15px;
+    text-align: left;
+    font-weight: 600;
+    color: var(--primary-color);
+    border-bottom: 2px solid var(--primary-color);
+  }
+
+  .results-table td {
+    padding: 15px;
+    border-bottom: 1px solid #eee;
+    color: #333;
+  }
+
+  .results-table tbody tr:hover {
+    background-color: #f8f9fa;
+    cursor: pointer;
+  }
+
+  .no-results,
+  .loading-state,
+  .error-state {
+    text-align: center;
+    padding: 40px;
+    color: #666;
+  }
+
+  .loading-state {
+    color: var(--primary-color);
+  }
+
+  .error-state {
+    color: #dc3545;
+  }
+
+  .pagination {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid #eee;
+  }
+
+  .pagination button {
+    padding: 8px 16px;
+    border: 1px solid #ddd;
+    background: white;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  .pagination button:hover:not(:disabled) {
+    background: var(--primary-color);
+    color: white;
+    border-color: var(--primary-color);
+  }
+
+  .pagination button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .pagination .current-page {
+    padding: 8px 16px;
+    background: var(--primary-color);
+    color: white;
+    border-radius: var(--radius-sm);
+    font-weight: 500;
+  }
+
+  .icon {
+    margin-right: 8px;
+  }
+
+  @media (max-width: 768px) {
+    .terminos-container {
+      padding: 10px;
+    }
+
+    .search-section,
+    .results-section {
+      padding: 20px;
+    }
+
+    .results-table {
+      font-size: 0.9rem;
+    }
+
+    .results-table th,
+    .results-table td {
+      padding: 10px;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="terminos-container">
+  <div class="page-header">
+    <h1>
+      <i class="fas fa-book-medical icon"></i>
+      Términos Médicos CIE-10
+    </h1>
+    <p>Consulta el catálogo internacional de enfermedades y términos médicos</p>
+  </div>
+
+  <div class="search-section">
+    <div class="search-box">
+      <input 
+        type="text" 
+        id="searchInput" 
+        class="search-input" 
+        placeholder="Buscar términos médicos (ej: cardio, diabetes, hipertensión...)"
+        autocomplete="off"
+      >
+    </div>
+    <div class="search-help">
+      💡 Ingrese al menos 3 caracteres para iniciar la búsqueda
+    </div>
+  </div>
+
+  <div class="results-section">
+    <div class="results-header">
+      <div class="results-count" id="resultsCount">
+        Ingrese un término para buscar
+      </div>
+    </div>
+
+    <div id="resultsContainer">
+      <div class="no-results">
+        <i class="fas fa-search" style="font-size: 3rem; color: #ddd; margin-bottom: 15px;"></i>
+        <p>Los resultados aparecerán aquí</p>
+      </div>
+    </div>
+
+    <div class="pagination" id="paginationContainer" style="display: none;">
+      <button id="prevPage" onclick="changePage(-1)">
+        <i class="fas fa-chevron-left"></i> Anterior
+      </button>
+      <span class="current-page" id="currentPageDisplay">1</span>
+      <button id="nextPage" onclick="changePage(1)">
+        Siguiente <i class="fas fa-chevron-right"></i>
+      </button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let currentPage = 1;
+let totalResults = 0;
+let currentQuery = '';
+const resultsPerPage = 20;
+let searchTimeout = null;
+
+const searchInput = document.getElementById('searchInput');
+const resultsContainer = document.getElementById('resultsContainer');
+const resultsCount = document.getElementById('resultsCount');
+const paginationContainer = document.getElementById('paginationContainer');
+const currentPageDisplay = document.getElementById('currentPageDisplay');
+const prevPageBtn = document.getElementById('prevPage');
+const nextPageBtn = document.getElementById('nextPage');
+
+// Búsqueda con debounce
+searchInput.addEventListener('input', function() {
+  clearTimeout(searchTimeout);
+  const query = this.value.trim();
+  
+  if (query.length < 3) {
+    showInitialState();
+    return;
+  }
+  
+  searchTimeout = setTimeout(() => {
+    currentPage = 1;
+    currentQuery = query;
+    searchTerminos(query, currentPage);
+  }, 400);
+});
+
+// Buscar al presionar Enter
+searchInput.addEventListener('keypress', function(e) {
+  if (e.key === 'Enter') {
+    clearTimeout(searchTimeout);
+    const query = this.value.trim();
+    if (query.length >= 3) {
+      currentPage = 1;
+      currentQuery = query;
+      searchTerminos(query, currentPage);
+    }
+  }
+});
+
+function showInitialState() {
+  resultsCount.textContent = 'Ingrese un término para buscar';
+  resultsContainer.innerHTML = `
+    <div class="no-results">
+      <i class="fas fa-search" style="font-size: 3rem; color: #ddd; margin-bottom: 15px;"></i>
+      <p>Los resultados aparecerán aquí</p>
+    </div>
+  `;
+  paginationContainer.style.display = 'none';
+}
+
+function showLoading() {
+  resultsCount.textContent = 'Buscando...';
+  resultsContainer.innerHTML = `
+    <div class="loading-state">
+      <i class="fas fa-spinner fa-spin" style="font-size: 3rem; margin-bottom: 15px;"></i>
+      <p>Buscando términos médicos...</p>
+    </div>
+  `;
+  paginationContainer.style.display = 'none';
+}
+
+function showError(message) {
+  resultsCount.textContent = 'Error en la búsqueda';
+  resultsContainer.innerHTML = `
+    <div class="error-state">
+      <i class="fas fa-exclamation-triangle" style="font-size: 3rem; margin-bottom: 15px;"></i>
+      <p>${message}</p>
+    </div>
+  `;
+  paginationContainer.style.display = 'none';
+}
+
+function showNoResults() {
+  resultsCount.textContent = 'No se encontraron resultados';
+  resultsContainer.innerHTML = `
+    <div class="no-results">
+      <i class="fas fa-search" style="font-size: 3rem; color: #ddd; margin-bottom: 15px;"></i>
+      <p>No se encontraron términos médicos para "${currentQuery}"</p>
+      <p style="font-size: 0.9rem; color: #999; margin-top: 10px;">Intente con otros términos de búsqueda</p>
+    </div>
+  `;
+  paginationContainer.style.display = 'none';
+}
+
+async function searchTerminos(query, page) {
+  showLoading();
+  
+  try {
+    const url = new URL('/api/terminos-medicos/', window.location.origin);
+    url.searchParams.append('q', query);
+    url.searchParams.append('page', page);
+    url.searchParams.append('limit', resultsPerPage);
+    
+    const response = await fetch(url);
+    const data = await response.json();
+    
+    if (!response.ok) {
+      showError(data.error || 'Error al buscar términos médicos');
+      return;
+    }
+    
+    totalResults = data.total_count || 0;
+    
+    if (totalResults === 0) {
+      showNoResults();
+      return;
+    }
+    
+    displayResults(data.rows);
+    updatePagination();
+    
+  } catch (error) {
+    console.error('Error en búsqueda:', error);
+    showError('Error de conexión. Por favor, intente nuevamente.');
+  }
+}
+
+function displayResults(results) {
+  const totalPages = Math.ceil(totalResults / resultsPerPage);
+  resultsCount.innerHTML = `
+    Se encontraron <strong>${totalResults}</strong> término${totalResults !== 1 ? 's' : ''} 
+    (Página ${currentPage} de ${totalPages})
+  `;
+  
+  let tableHTML = `
+    <table class="results-table">
+      <thead>
+        <tr>
+          <th style="width: 80px;">#</th>
+          <th>Descripción</th>
+        </tr>
+      </thead>
+      <tbody>
+  `;
+  
+  const startIndex = (currentPage - 1) * resultsPerPage + 1;
+  
+  results.forEach((result, index) => {
+    const globalIndex = startIndex + index;
+    tableHTML += `
+      <tr onclick="copyToClipboard('${result.descripcion.replace(/'/g, "\\'")}')">
+        <td style="color: #999;">${globalIndex}</td>
+        <td><strong>${result.descripcion}</strong></td>
+      </tr>
+    `;
+  });
+  
+  tableHTML += `
+      </tbody>
+    </table>
+  `;
+  
+  resultsContainer.innerHTML = tableHTML;
+}
+
+function updatePagination() {
+  const totalPages = Math.ceil(totalResults / resultsPerPage);
+  
+  if (totalPages <= 1) {
+    paginationContainer.style.display = 'none';
+    return;
+  }
+  
+  paginationContainer.style.display = 'flex';
+  currentPageDisplay.textContent = currentPage;
+  
+  prevPageBtn.disabled = currentPage === 1;
+  nextPageBtn.disabled = currentPage === totalPages;
+}
+
+function changePage(delta) {
+  const totalPages = Math.ceil(totalResults / resultsPerPage);
+  const newPage = currentPage + delta;
+  
+  if (newPage >= 1 && newPage <= totalPages) {
+    currentPage = newPage;
+    searchTerminos(currentQuery, currentPage);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+}
+
+function copyToClipboard(text) {
+  navigator.clipboard.writeText(text).then(() => {
+    // Mostrar notificación temporal
+    const notification = document.createElement('div');
+    notification.textContent = '✓ Copiado al portapapeles';
+    notification.style.cssText = `
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #28a745;
+      color: white;
+      padding: 12px 20px;
+      border-radius: 4px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+      z-index: 10000;
+      font-weight: 500;
+    `;
+    document.body.appendChild(notification);
+    
+    setTimeout(() => {
+      notification.remove();
+    }, 2000);
+  }).catch(err => {
+    console.error('Error al copiar:', err);
+  });
+}
+</script>
+{% endblock %}

@@ -1,0 +1,813 @@
+{% extends 'base.html' %}
+
+{% block title %}Detalle Tratamiento #{{ tratamiento.id_tratamiento }} - Germinare{% endblock %}
+
+{% block extra_css %}
+<style>
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #667eea;
+    text-decoration: none;
+    font-weight: 500;
+    margin-bottom: 20px;
+    padding: 8px 15px;
+    border-radius: 8px;
+    transition: all 0.2s;
+  }
+  
+  .back-link:hover {
+    background: #f0f0ff;
+    transform: translateX(-5px);
+  }
+  
+  .tratamiento-header-card {
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    margin-bottom: 30px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  }
+  
+  .header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    padding-bottom: 20px;
+    border-bottom: 2px solid #f0f0f0;
+  }
+
+  .embriones-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 10px;
+  margin-bottom: 10px;
+}
+
+.embrion-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  text-decoration: none;
+  font-weight: 600;
+  background: rgba(16, 185, 129, 0.08);
+  color: var(--text-primary);
+  border: 1.5px solid rgba(16, 185, 129, 0.45);
+  transition: all 0.2s ease;
+}
+
+.embrion-chip:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 3px 8px rgba(16, 185, 129, 0.25);
+}
+
+/* Estado badge dentro del chip */
+.embrion-chip .estado {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 3px 7px;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.15);
+  color: #065f46;
+}
+
+/* Colores por estado del embrión */
+.embrion-estado-activo {
+  border-color: #10b981;
+  background: rgba(16, 185, 129, 0.08);
+}
+
+.embrion-estado-transferido {
+  border-color: #3b82f6;
+  background: rgba(59, 130, 246, 0.08);
+}
+
+.embrion-estado-criopreservado {
+  border-color: #6366f1;
+  background: rgba(99, 102, 241, 0.08);
+}
+
+.embrion-estado-descartado {
+  border-color: #ef4444;
+  background: rgba(239, 68, 68, 0.06);
+  opacity: 0.7;
+}
+  
+  .header-title {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+  }
+  
+  .header-title h1 {
+    margin: 0;
+    color: #333;
+    font-size: 1.8em;
+  }
+  
+  .estado-badge {
+    padding: 8px 20px;
+    border-radius: 25px;
+    font-size: 0.9em;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  
+  .estado-activo {
+    background: #d4edda;
+    color: #155724;
+  }
+  
+  .estado-en-proceso {
+    background: #fff3cd;
+    color: #856404;
+  }
+  
+  .estado-completado {
+    background: #cce5ff;
+    color: #004085;
+  }
+  
+  .estado-pausado {
+    background: #f8d7da;
+    color: #721c24;
+  }
+  
+  .estado-finalizado {
+    background: #d1ecf1;
+    color: #0c5460;
+  }
+  
+  .estado-cancelado {
+    background: #f5f5f5;
+    color: #6c757d;
+    text-decoration: line-through;
+  }
+  
+  .paciente-info-box {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 20px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 10px;
+    color: white;
+  }
+  
+  .paciente-avatar {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5em;
+    font-weight: 700;
+  }
+  
+  .paciente-datos h3 {
+    margin: 0 0 5px 0;
+    font-size: 1.3em;
+  }
+  
+  .paciente-datos p {
+    margin: 0;
+    opacity: 0.9;
+    font-size: 0.95em;
+  }
+  
+  .details-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 25px;
+    margin-top: 30px;
+  }
+  
+  .detail-section {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  }
+  
+  .section-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.2em;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 20px;
+    padding-bottom: 15px;
+    border-bottom: 2px solid #f0f0f0;
+  }
+  
+  .section-title .icon {
+    font-size: 1.3em;
+  }
+  
+  .info-row {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin-bottom: 15px;
+  }
+  
+  .info-label {
+    font-size: 0.85em;
+    color: #999;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-weight: 600;
+  }
+  
+  .info-value {
+    color: #333;
+    font-size: 1.05em;
+    font-weight: 500;
+  }
+  
+  .consentimiento-box {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    margin-top: 25px;
+  }
+  
+  .consentimiento-status {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 20px;
+    border-radius: 10px;
+    font-size: 1.05em;
+    font-weight: 500;
+  }
+  
+  .consentimiento-status.firmado {
+    background: #d4edda;
+    color: #155724;
+  }
+  
+  .consentimiento-status.no-firmado {
+    background: #fff3cd;
+    color: #856404;
+  }
+  
+  .consentimiento-status .icon {
+    font-size: 1.5em;
+  }
+  
+  .actions-box {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    margin-top: 25px;
+  }
+  
+  .btn-registrar-consulta {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 15px 30px;
+    border-radius: 10px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 1.05em;
+    transition: all 0.3s ease;
+    border: none;
+    cursor: pointer;
+  }
+  
+  .btn-registrar-consulta:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+    color: white;
+  }
+  
+  .btn-registrar-consulta .icon {
+    font-size: 1.2em;
+  }
+  .puncion-card {
+    background: #fff;
+    padding: 20px;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 15px;
+  }
+
+  .puncion-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+
+  .ovocitos-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  .ovocito-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    text-decoration: none;
+    background: rgba(102, 126, 234, 0.08);
+    color: var(--text-primary);
+    border: 1px solid rgba(102, 126, 234, 0.4);
+  }
+
+  .ovocito-chip .estado {
+    font-weight: 600;
+    font-size: 0.75rem;
+  }
+
+  /* Podés customizar por estado si querés */
+  .ovocito-estado-muy_inmaduro { border-color: #f59e0b; }
+  .ovocito-estado-inmaduro     { border-color: #3b82f6; }
+  .ovocito-estado-maduro       { border-color: #10b981; }
+  .ovocito-estado-descartado   { border-color: #ef4444; opacity: .7; }
+  
+  @media (max-width: 768px) {
+    .details-grid {
+      grid-template-columns: 1fr;
+    }
+    
+    .header-top {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 15px;
+    }
+    
+    .paciente-info-box {
+      flex-direction: column;
+      text-align: center;
+    }
+  }
+
+</style>
+{% endblock %}
+
+{% block content %}
+<a href="{% url 'main:mis_tratamientos' %}" class="back-link">
+  ← Volver a Tratamientos
+</a>
+
+<div class="tratamiento-header-card">
+  <div class="header-top">
+    <div class="header-title">
+      <h1>💊 Tratamiento #{{ tratamiento.id_tratamiento }}</h1>
+    </div>
+    <span class="estado-badge {{ tratamiento.get_estado_clase_css }}">
+      {{ tratamiento.get_estado_display }}
+    </span>
+  </div>
+  
+  <div class="paciente-info-box">
+    <div class="paciente-avatar">
+      {{ paciente_tratamiento.get_nombre_completo|slice:":1"|upper }}
+    </div>
+    <div class="paciente-datos">
+      <h3>{{ paciente_tratamiento.get_nombre_completo }}</h3>
+      <p>📧 {{ paciente_tratamiento.mail }} | 📞 {{ paciente_tratamiento.telefono }} | 🆔 DNI: {{ paciente_tratamiento.dni }}</p>
+    </div>
+  </div>
+</div>
+
+<div class="details-grid">
+  <div class="detail-section">
+    <div class="section-title">
+      <span class="icon">📋</span>
+      <span>Información General</span>
+    </div>
+    
+    <div class="info-row">
+      <span class="info-label">Tipo de Tratamiento</span>
+      <span class="info-value">
+        {% if tratamiento.paciente.consultas.first %}
+          {{ tratamiento.paciente.consultas.first.get_objetivo_display }}
+        {% else %}
+          No especificado
+        {% endif %}
+      </span>
+    </div>
+    
+    <div class="info-row">
+      <span class="info-label">Fecha de Inicio</span>
+      <span class="info-value">{{ tratamiento.fecha_inicio|date:"d/m/Y" }}</span>
+    </div>
+    
+    <div class="info-row">
+      <span class="info-label">Estado del Tratamiento</span>
+      <span class="info-value">{{ tratamiento.get_estado_display }}</span>
+    </div>
+    
+    {% if tratamiento.causa_fin %}
+    <div class="info-row">
+      <span class="info-label">Causa de Finalización</span>
+      <span class="info-value">{{ tratamiento.causa_fin }}</span>
+    </div>
+    {% endif %}
+    
+    {% if tratamiento.fecha_finalizacion %}
+    <div class="info-row">
+      <span class="info-label">Fecha de Finalización</span>
+      <span class="info-value">{{ tratamiento.fecha_finalizacion|date:"d/m/Y H:i" }}</span>
+    </div>
+    {% endif %}
+    
+    <div class="info-row">
+      <span class="info-label">Médico Tratante</span>
+      <span class="info-value">Dr. {{ tratamiento.medico.nombre }} {{ tratamiento.medico.apellido }}</span>
+    </div>
+  </div>
+  
+  {% if tratamiento.pareja %}
+  <div class="detail-section">
+    <div class="section-title">
+      <span class="icon">💑</span>
+      <span>Información de la Pareja</span>
+    </div>
+    
+    <div class="info-row">
+      <span class="info-label">Nombre Completo</span>
+      <span class="info-value">{{ tratamiento.pareja.nombre }} {{ tratamiento.pareja.apellido }}</span>
+    </div>
+    
+    {% if tratamiento.pareja.fecha_nacimiento %}
+    <div class="info-row">
+      <span class="info-label">Fecha de Nacimiento</span>
+      <span class="info-value">{{ tratamiento.pareja.fecha_nacimiento|date:"d/m/Y" }}</span>
+    </div>
+    {% endif %}
+    
+    {% if tratamiento.pareja.telefono %}
+    <div class="info-row">
+      <span class="info-label">Teléfono</span>
+      <span class="info-value">{{ tratamiento.pareja.telefono }}</span>
+    </div>
+    {% endif %}
+  </div>
+  {% endif %}
+  
+  {% if tratamiento.paciente.consultas.first %}
+  <div class="detail-section">
+    <div class="section-title">
+      <span class="icon">🏥</span>
+      <span>Primera Consulta</span>
+    </div>
+    
+    {% with consulta=tratamiento.paciente.consultas.first %}
+    <div class="info-row">
+      <span class="info-label">Objetivo</span>
+      <span class="info-value">{{ consulta.get_objetivo_display }}</span>
+    </div>
+    
+    {% if consulta.observaciones %}
+    <div class="info-row">
+      <span class="info-label">Observaciones</span>
+      <span class="info-value">{{ consulta.observaciones }}</span>
+    </div>
+    {% endif %}
+    {% endwith %}
+  </div>
+  {% endif %}
+</div>
+
+
+{% if mostrar_acciones and tratamiento.paciente.consultas.first and tratamiento.estado not in 'finalizado,cancelado' %}
+<div class="actions-box">
+  <div class="section-title">
+    <span class="icon">⚕️</span>
+    <span>Acciones</span>
+  </div>
+  
+  {% if True %}
+    {% if not tiene_segunda_consulta %}
+    <a href="{% url 'main:registrar_segunda_consulta' tratamiento.paciente.id %}" class="btn-registrar-consulta">
+      <span class="icon">📋</span>
+      <span>Registrar Segunda Consulta</span>
+    </a>
+    {% endif %}
+    
+    {% if puede_registrar_revision %}
+    <a href="{% url 'main:registrar_revision' tratamiento.id_tratamiento %}" class="btn-registrar-revision">
+      <span class="icon">🩺</span>
+      <span>Registrar Revisión</span>
+    </a>
+    {% endif %}
+    
+    {% if puede_ver_acciones_laboratorio %}
+      {% if todas_revisiones_completadas %}
+        {% if not punciones %}
+          <a href="{% url 'main:registrar_puncion' tratamiento.id_tratamiento %}"
+            class="btn btn-primary">
+            Registrar punción
+          </a>
+        {% endif %}
+      {% endif %}
+      {% if ovocitos_maduros_disponibles %}
+      <a href="{% url 'main:registrar_embrion' tratamiento.id_tratamiento %}"
+         class="btn btn-success"
+         style="margin-left: 10px;">
+        <span class="icon">🧬</span>
+        Registrar embrión
+      </a>
+      {% endif %}
+    {% endif %}
+  {% endif %}
+</div>
+{% endif %}
+
+
+
+
+{% if puede_ver_acciones_medicas and tratamiento.estado not in 'finalizado,cancelado' %}
+<div class="actions-box">
+  <div class="section-title">
+    <span class="icon">🏁</span>
+    <span>Gestión del Tratamiento</span>
+  </div>
+  <a href="{% url 'main:finalizar_tratamiento' tratamiento.id_tratamiento %}" 
+     class="btn btn-warning"
+     style="margin-top: 15px; background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);">
+    <span class="icon">🏁</span>
+    <span>Finalizar Tratamiento</span>
+  </a>
+</div>
+{% endif %}
+
+{% if punciones %}
+<div class="section-box">
+  <div class="section-title">
+    <span class="icon">🧪</span>
+    <span>Punciones, ovocitos y embriones</span>
+  </div>
+
+  {% for puncion in punciones %}
+    <div class="puncion-card">
+      <div class="puncion-header">
+        <div>
+          <strong>Punción {{ forloop.counter }}</strong>
+          <span class="helper-text">
+            {{ puncion.fecha|date:"d/m/Y" }} {{ puncion.hora|time:"H:i" }}hs ·
+            Qx: {{ puncion.numero_quirofano }}
+          </span>
+        </div>
+        <div class="helper-text">
+          Operador: {{ puncion.operador.get_nombre_completo }}
+        </div>
+      </div>
+
+      {% if puncion.ovocitos.all %}
+      <div class="ovocitos-chips">
+        {% for ovo in puncion.ovocitos.all %}
+          <a href="{% url 'main:detalle_ovocito' ovo.id %}"
+             class="ovocito-chip ovocito-estado-{{ ovo.estado_actual }}">
+            {{ ovo.identificador }}
+            <span class="estado">
+              {{ ovo.get_estado_actual_display }}
+            </span>
+          </a>
+        {% empty %}
+          <span class="helper-text">Sin ovocitos registrados para esta punción.</span>
+        {% endfor %}
+      </div>
+      {% else %}
+        <span class="helper-text">Sin ovocitos registrados para esta punción.</span>
+      {% endif %}
+    </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+{% if embriones %}
+<div class="section-box">
+  <div class="section-title">
+    <span class="icon">🧬</span>
+    <span>Embriones registrados</span>
+  </div>
+
+  <div class="embriones-chips">
+    {% for e in embriones %}
+      <a href="{% url 'main:detalle_embrion' e.id %}"
+        class="embrion-chip embrion-estado-{{ e.estado }}">
+        {{ e.identificador }}
+        <span class="estado">{{ e.get_estado_display }}</span>
+      </a>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+<!-- Historial de Revisiones -->
+{% if revisiones %}
+<div class="section-box">
+  <div class="section-title">
+    <span class="icon">📋</span>
+    <span>Historial de Revisiones</span>
+  </div>
+  
+  <div class="revisiones-list">
+    {% for revision in revisiones %}
+    <div class="revision-card {% if revision.completada %}revision-completada{% else %}revision-pendiente{% endif %}">
+      <div class="revision-header">
+        <div class="revision-info">
+          <span class="revision-fecha">
+            <i class="fas fa-calendar-alt"></i>
+            Fecha sugerida: {{ revision.fecha_revision|date:"d/m/Y" }}
+          </span>
+          {% if revision.completada %}
+          <span class="revision-realizada">
+            <i class="fas fa-check-circle"></i>
+            Realizada: {{ revision.fecha_realizacion|date:"d/m/Y H:i" }}hs
+          </span>
+          {% endif %}
+        </div>
+        <span class="badge {% if revision.completada %}badge-success{% else %}badge-warning{% endif %}">
+          {% if revision.completada %}
+            <i class="fas fa-check"></i> Completada
+          {% else %}
+            <i class="fas fa-clock"></i> Pendiente
+          {% endif %}
+        </span>
+      </div>
+      {% if revision.observaciones %}
+      <div class="revision-observaciones">
+        <strong>OBSERVACIONES:</strong>
+        <p>{{ revision.observaciones|linebreaks }}</p>
+      </div>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+<style>
+.btn-registrar-revision {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.5rem;
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  color: white;
+  text-decoration: none;
+  border-radius: 8px;
+  font-weight: 500;
+  transition: all 0.3s ease;
+  margin-top: 1rem;
+}
+
+.btn-registrar-revision:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+}
+
+.revisiones-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.revision-card {
+  background: #f9fafb;
+  border-radius: 8px;
+  padding: 1.25rem;
+  border-left: 4px solid #10b981;
+  transition: all 0.3s ease;
+}
+
+.revision-card:hover {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.revision-card.revision-completada {
+  border-left-color: #10b981;
+  background: linear-gradient(to right, rgba(16, 185, 129, 0.05), #f9fafb);
+}
+
+.revision-card.revision-pendiente {
+  border-left-color: #f59e0b;
+  background: linear-gradient(to right, rgba(245, 158, 11, 0.05), #f9fafb);
+}
+
+.revision-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 0.75rem;
+  gap: 1rem;
+}
+
+.revision-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  flex: 1;
+}
+
+.revision-fecha,
+.revision-realizada {
+  font-weight: 600;
+  color: #1f2937;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.revision-fecha i,
+.revision-realizada i {
+  color: var(--primary-color);
+}
+
+.revision-realizada {
+  font-size: 0.9rem;
+  color: #059669;
+}
+
+.badge {
+  padding: 0.375rem 0.75rem;
+  border-radius: 6px;
+  font-size: 0.813rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  white-space: nowrap;
+}
+
+.badge-success {
+  background: #d1fae5;
+  color: #065f46;
+}
+
+.badge-warning {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.badge-info {
+  background: #dbeafe;
+  color: #1e40af;
+}
+
+.revision-observaciones {
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid #e5e7eb;
+}
+
+.revision-observaciones strong {
+  color: #6b7280;
+  font-size: 0.875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.025em;
+  display: block;
+  margin-bottom: 0.5rem;
+}
+
+.revision-observaciones p {
+  color: #374151;
+  line-height: 1.6;
+  margin: 0;
+}
+
+.revision-observaciones p {
+  margin-top: 0.5rem;
+  color: #374151;
+  line-height: 1.6;
+}
+
+.badge-info {
+  background-color: #3b82f6;
+  color: white;
+  padding: 0.25rem 0.75rem;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+</style>
+
+{% endblock %}
+

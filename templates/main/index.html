@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inicio - Clínica de Fertilidad</title>
+  {% load static %}
+  
+  <!-- CSS Global -->
+  <link rel="stylesheet" href="{% static 'css/base.css' %}">
+  <link rel="stylesheet" href="{% static 'css/buttons.css' %}">
+  <link rel="stylesheet" href="{% static 'css/layouts.css' %}">
+</head>
+<body class="landing-layout">
+  <div class="landing-container">
+    <div class="auth-header">
+      <h1>Germinare</h1>
+      <p class="subtitle">Clínica de Fertilidad</p>
+    </div>
+    
+    {% if paciente %}
+      <!-- Usuario logueado -->
+      <div class="landing-actions">
+        <a href="{% url 'main:dashboard' %}" class="btn btn-primary">Mi Panel</a>
+        <a href="{% url 'main:logout' %}" class="btn btn-secondary">Cerrar Sesión</a>
+      </div>
+    {% else %}
+      <!-- Usuario no logueado -->
+      <div class="landing-actions">
+        <a href="{% url 'main:registrar_paciente' %}" class="btn btn-primary">Registrarse</a>
+        <a href="{% url 'main:login' %}" class="btn btn-secondary">Iniciar Sesión</a>
+      </div>
+    {% endif %}
+  </div>
+</body>
+</html>

@@ -1,0 +1,258 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Finalizar Tratamiento - Germinare{% endblock %}
+
+{% block extra_css %}
+<style>
+  .finalize-container {
+    max-width: 800px;
+    margin: 40px auto;
+    padding: 30px;
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  }
+  
+  .finalize-header {
+    text-align: center;
+    margin-bottom: 30px;
+  }
+  
+  .finalize-icon {
+    font-size: 64px;
+    margin-bottom: 20px;
+  }
+  
+  .finalize-title {
+    font-size: 28px;
+    font-weight: 600;
+    color: #1f2937;
+    margin-bottom: 10px;
+  }
+  
+  .treatment-info {
+    background: #f3f4f6;
+    padding: 20px;
+    border-radius: 10px;
+    margin-bottom: 30px;
+  }
+  
+  .treatment-info-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid #e5e7eb;
+  }
+  
+  .treatment-info-row:last-child {
+    border-bottom: none;
+  }
+  
+  .treatment-info-label {
+    font-weight: 600;
+    color: #6b7280;
+  }
+  
+  .treatment-info-value {
+    color: #1f2937;
+  }
+  
+  .warning-box {
+    background: #fef3c7;
+    border-left: 4px solid #f59e0b;
+    padding: 15px;
+    margin-bottom: 30px;
+    border-radius: 5px;
+  }
+  
+  .warning-title {
+    font-weight: 600;
+    color: #92400e;
+    margin-bottom: 5px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  
+  .warning-text {
+    color: #78350f;
+    font-size: 14px;
+  }
+  
+  .form-group {
+    margin-bottom: 25px;
+  }
+  
+  .form-label {
+    display: block;
+    font-weight: 600;
+    color: #374151;
+    margin-bottom: 8px;
+  }
+  
+  .required {
+    color: #ef4444;
+  }
+  
+  .form-textarea {
+    width: 100%;
+    padding: 12px;
+    border: 2px solid #d1d5db;
+    border-radius: 8px;
+    font-size: 15px;
+    font-family: inherit;
+    resize: vertical;
+    transition: border-color 0.3s ease;
+  }
+  
+  .form-textarea:focus {
+    outline: none;
+    border-color: #f59e0b;
+  }
+  
+  .form-help {
+    font-size: 13px;
+    color: #6b7280;
+    margin-top: 5px;
+  }
+  
+  .button-group {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    margin-top: 30px;
+  }
+  
+  .btn-finalize {
+    padding: 12px 30px;
+    background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.3s ease;
+  }
+  
+  .btn-finalize:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(239, 68, 68, 0.4);
+  }
+  
+  .btn-cancel {
+    padding: 12px 30px;
+    background: #e5e7eb;
+    color: #374151;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 600;
+    text-decoration: none;
+    display: inline-block;
+    transition: background 0.3s ease;
+  }
+  
+  .btn-cancel:hover {
+    background: #d1d5db;
+    color: #374151;
+  }
+  
+  .estado-badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  
+  .estado-activo {
+    background: #dbeafe;
+    color: #1e40af;
+  }
+  
+  .estado-en_proceso {
+    background: #fef3c7;
+    color: #92400e;
+  }
+  
+  .estado-pausado {
+    background: #f3e8ff;
+    color: #6b21a8;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="finalize-container">
+  <div class="finalize-header">
+    <div class="finalize-icon">🏁</div>
+    <h1 class="finalize-title">Finalizar Tratamiento</h1>
+  </div>
+  
+  <div class="treatment-info">
+    <div class="treatment-info-row">
+      <span class="treatment-info-label">ID Tratamiento:</span>
+      <span class="treatment-info-value">#{{ tratamiento.id_tratamiento }}</span>
+    </div>
+    <div class="treatment-info-row">
+      <span class="treatment-info-label">Paciente:</span>
+      <span class="treatment-info-value">{{ tratamiento.id_paciente.usuario.first_name }} {{ tratamiento.id_paciente.usuario.last_name }}</span>
+    </div>
+    <div class="treatment-info-row">
+      <span class="treatment-info-label">Estado Actual:</span>
+      <span class="treatment-info-value">
+        <span class="estado-badge estado-{{ tratamiento.estado|lower }}">
+          {{ tratamiento.get_estado_display }}
+        </span>
+      </span>
+    </div>
+    <div class="treatment-info-row">
+      <span class="treatment-info-label">Fecha Inicio:</span>
+      <span class="treatment-info-value">{{ tratamiento.fecha_inicio|date:"d/m/Y" }}</span>
+    </div>
+  </div>
+  
+  <div class="warning-box">
+    <div class="warning-title">
+      <span>⚠️</span>
+      <span>Acción Irreversible</span>
+    </div>
+    <p class="warning-text">
+      Al finalizar el tratamiento, el estado cambiará a "Finalizado" y no podrá revertirse.
+      Es importante documentar la causa de finalización para mantener un registro completo del tratamiento.
+    </p>
+  </div>
+  
+  <form method="post">
+    {% csrf_token %}
+    
+    <div class="form-group">
+      <label class="form-label" for="causa_fin">
+        Causa de Finalización <span class="required">*</span>
+      </label>
+      <textarea 
+        name="causa_fin" 
+        id="causa_fin" 
+        rows="5" 
+        class="form-textarea"
+        placeholder="Describa la razón por la cual se finaliza el tratamiento..."
+        required
+      ></textarea>
+      <p class="form-help">
+        Indique el motivo de la finalización (ej: Tratamiento exitoso, Decisión del paciente, Condiciones médicas, etc.)
+      </p>
+    </div>
+    
+    <div class="button-group">
+      <a href="{% url 'main:detalle_tratamiento' tratamiento.id_tratamiento %}" class="btn-cancel">
+        Cancelar
+      </a>
+      <button type="submit" class="btn-finalize">
+        Confirmar Finalización
+      </button>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,712 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Primera Consulta - {{ paciente_act.nombre }} {{ paciente_act.apellido }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/forms.css' %}">
+<link rel="stylesheet" href="{% static 'css/cards.css' %}">
+<style>
+  .page-header {
+    margin-bottom: 30px;
+  }
+  
+  .page-header h1 {
+    color: var(--primary-color);
+    font-size: 2rem;
+    margin-bottom: 10px;
+  }
+  
+  .page-header .paciente-info {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 15px;
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+    border-radius: var(--radius-md);
+    margin-top: 15px;
+  }
+  
+  .paciente-avatar {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: 600;
+    font-size: 1.2rem;
+  }
+  
+  .paciente-details .nombre {
+    font-weight: 600;
+    color: var(--text-primary);
+    font-size: 1.1rem;
+  }
+  
+  .paciente-details .meta {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+  }
+  
+  .form-section {
+    background: white;
+    padding: 30px;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    margin-bottom: 25px;
+  }
+  
+  .form-section h3 {
+    color: var(--primary-color);
+    font-size: 1.3rem;
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--border-light);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  
+  .form-section h3::before {
+    content: attr(data-icon);
+    font-size: 1.5rem;
+  }
+  
+  .form-group {
+    margin-bottom: 20px;
+  }
+  
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-bottom: 20px;
+  }
+  
+  .form-row.three-col {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+  
+  .form-row.four-col {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  
+  .form-row.full-width {
+    grid-template-columns: 1fr;
+  }
+  
+  .form-actions {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    margin-top: 30px;
+    padding-top: 25px;
+    border-top: 2px solid var(--border-light);
+  }
+  
+  .helper-text {
+    font-size: 0.875rem;
+    color: var(--text-tertiary);
+    margin-top: 5px;
+    display: block;
+  }
+  
+  .optional-section {
+    background: rgba(102, 126, 234, 0.05);
+    padding: 20px;
+    border-radius: var(--radius-md);
+    border: 2px dashed var(--border-color);
+  }
+  .solo-m {
+    display: none;
+  }
+  
+  .optional-badge {
+    display: inline-block;
+    background: var(--info-color);
+    color: white;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    margin-left: 10px;
+  }
+  
+  /* Validación */
+  .form-control.is-invalid,
+  .form-select.is-invalid {
+    border-color: var(--error-color);
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' width='12' height='12' fill='none' stroke='%23dc3545'%3e%3ccircle cx='6' cy='6' r='4.5'/%3e%3cpath stroke-linejoin='round' d='M5.8 3.6h.4L6 6.5z'/%3e%3ccircle cx='6' cy='8.2' r='.6' fill='%23dc3545' stroke='none'/%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-position: right calc(.375em + .1875rem) center;
+    background-size: calc(.75em + .375rem) calc(.75em + .375rem);
+  }
+  
+  @media (max-width: 768px) {
+    .form-row,
+    .form-row.three-col,
+    .form-row.four-col {
+      grid-template-columns: 1fr;
+    }
+    
+    .form-section {
+      padding: 20px;
+    }
+    
+    .form-actions {
+      flex-direction: column;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>📋 Primera Consulta</h1>
+  <div class="paciente-info">
+    <div class="paciente-avatar">
+      {{ paciente_act.nombre.0 }}{{ paciente_act.apellido.0 }}
+    </div>
+    <div class="paciente-details">
+      <div class="nombre">{{ paciente_act.nombre }} {{ paciente_act.apellido }}</div>
+      <div class="meta">DNI: {{ paciente_act.dni }} | {{ paciente_act.get_edad }} años</div>
+    </div>
+  </div>
+</div>
+
+<form method="post" enctype="multipart/form-data" novalidate id="consultaForm">
+  {% csrf_token %}
+
+  <!-- Información General -->
+  <div class="form-section">
+    <h3 data-icon="🎯">Información General del Tratamiento</h3>
+    
+    <div class="form-row full-width">
+      <div class="form-group">
+        <label for="{{ form.objetivo.id_for_label }}" class="required">Objetivo del tratamiento</label>
+        {{ form.objetivo }}
+        <span class="helper-text">Seleccione el objetivo principal del tratamiento de fertilidad</span>
+      </div>
+    </div>
+
+    <div class="form-row full-width">
+      <div class="form-group">
+        <label for="{{ form.observaciones_iniciales.id_for_label }}" class="required">Observaciones iniciales</label>
+        {{ form.observaciones_iniciales }}
+        <span class="helper-text">Describa cualquier observación relevante sobre la paciente</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Antecedentes Médicos -->
+  <div class="form-section">
+    <h3 data-icon="🏥">Antecedentes Médicos</h3>
+    
+    <div class="form-row full-width">
+      <div class="form-group">
+        <label for="{{ form.antecedentes_clinicos.id_for_label }}" class="required">Antecedentes clínicos</label>
+        {{ form.antecedentes_clinicos }}
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="{{ form.fuma.id_for_label }}">¿Fuma?</label>
+        {{ form.fuma }}
+      </div>
+      <div class="form-group">
+        <label for="{{ form.pack_por_dia.id_for_label }}">Pack por día</label>
+        {{ form.pack_por_dia }}
+        <span class="helper-text">Solo si fuma</span>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="{{ form.bebe.id_for_label }}">¿Bebe alcohol?</label>
+        {{ form.bebe }}
+      </div>
+      <div class="form-group">
+        <label for="{{ form.frecuencia_bebida.id_for_label }}">Frecuencia</label>
+        {{ form.frecuencia_bebida }}
+        <span class="helper-text">Solo si bebe</span>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="{{ form.drogas_recreativas.id_for_label }}">¿Usa drogas recreativas?</label>
+        {{ form.drogas_recreativas }}
+      </div>
+      <div class="form-group">
+        <label for="{{ form.observaciones_drogas.id_for_label }}">Observaciones</label>
+        {{ form.observaciones_drogas }}
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="{{ form.antecedentes_familiares.id_for_label }}" class="required">Antecedentes familiares</label>
+        {{ form.antecedentes_familiares }}
+      </div>
+      <div class="form-group">
+        <label for="{{ form.antecedentes_ginecologicos.id_for_label }}" class="required">Antecedentes ginecológicos</label>
+        {{ form.antecedentes_ginecologicos }}
+      </div>
+    </div>
+  </div>
+
+  <!-- Datos Menstruales y Obstétricos -->
+  <div class="form-section">
+    <h3 data-icon="📅">Datos Menstruales y Obstétricos</h3>
+    
+    <div class="form-row">
+      <div class="form-group">
+        <label for="{{ form.edad_primera_menstruacion.id_for_label }}" class="required">Edad primera menstruación</label>
+        {{ form.edad_primera_menstruacion }}
+      </div>
+      <div class="form-group">
+        <label for="{{ form.dias_duracion.id_for_label }}">Días de duración</label>
+        {{ form.dias_duracion }}
+      </div>
+    </div>
+
+    <div class="form-row four-col">
+      <div class="form-group">
+        <label for="{{ form.G.id_for_label }}" class="required">G (Gestaciones)</label>
+        {{ form.G }}
+      </div>
+      <div class="form-group">
+        <label for="{{ form.P.id_for_label }}" class="required">P (Partos)</label>
+        {{ form.P }}
+      </div>
+      <div class="form-group">
+        <label for="{{ form.AB.id_for_label }}" class="required">AB (Abortos)</label>
+        {{ form.AB }}
+      </div>
+      <div class="form-group">
+        <label for="{{ form.EP.id_for_label }}" class="required">EP (Embarazo Ectópico)</label>
+        {{ form.EP }}
+      </div>
+    </div>
+  </div>
+
+  <!-- Examen Físico y Fenotipo -->
+  <div class="form-section">
+    <h3 data-icon="👤">Examen Físico y Fenotipo</h3>
+    
+    <div class="form-row">
+      <div class="form-group">
+        <label for="{{ form.examen_fisico.id_for_label }}" class="required">Examen físico</label>
+        {{ form.examen_fisico }}
+      </div>
+    </div>
+    
+    <div class="form-row">
+      <div class="form-group">
+        <label for="{{ form.color_ojos.id_for_label }}" class="required">Color de Ojos</label>
+        {{ form.color_ojos }}
+        <small class="helper-text">Seleccione el color de ojos del paciente</small>
+      </div>
+      <div class="form-group">
+        <label for="{{ form.color_cabello.id_for_label }}" class="required">Color de Cabello</label>
+        {{ form.color_cabello }}
+        <small class="helper-text">Seleccione el color de cabello del paciente</small>
+      </div>
+    </div>
+    
+    <div class="form-row">
+      <div class="form-group">
+        <label for="{{ form.altura.id_for_label }}" class="required">Altura (cm)</label>
+        {{ form.altura }}
+        <small class="helper-text">Ingrese la altura en centímetros (ej: 170)</small>
+      </div>
+      <div class="form-group">
+        <label for="{{ form.etnia.id_for_label }}" class="required">Etnia</label>
+        {{ form.etnia }}
+        <small class="helper-text">Seleccione la etnia del paciente</small>
+      </div>
+    </div>
+  </div>
+
+  <!-- Estudios Requeridos -->
+  <div class="form-section">
+    <h3 data-icon="🔬">Estudios Requeridos</h3>
+    <p class="helper-text" style="margin-bottom: 20px;">Seleccione uno o varios estudios por categoría. Debe adjuntar su firma digital en formato PNG.</p>
+    
+    <div class="form-row">
+      <div class="form-group">
+        <label for="{{ estudios_form.estudios_prequirurgicos.id_for_label }}" class="required">Estudios prequirúrgicos</label>
+        {{ estudios_form.estudios_prequirurgicos }}
+      </div>
+      <div class="form-group">
+        <label for="{{ estudios_form.estudios_hormonales.id_for_label }}" class="required">Estudios hormonales</label>
+        {{ estudios_form.estudios_hormonales }}
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="{{ estudios_form.estudios_ginecologicos.id_for_label }}" class="required">Estudios ginecológicos</label>
+        {{ estudios_form.estudios_ginecologicos }}
+      </div>
+      <div class="form-group">
+        <label for="{{ estudios_form.estudios_semen.id_for_label }}">Estudios de semen</label>
+        {{ estudios_form.estudios_semen }}
+        <span class="helper-text">Solo aplica si la pareja es masculina</span>
+      </div>
+    </div>
+
+    <div class="form-row full-width">
+      <div class="form-group">
+        <label for="{{ estudios_form.firma_medico.id_for_label }}" class="required">Firma del médico (PNG)</label>
+        {{ estudios_form.firma_medico }}
+        <span class="helper-text">Suba su firma digital en formato PNG</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Datos de la Pareja (Opcional) -->
+  <div class="form-section optional-section" id="pareja-section" style="display: none;">
+    <h3 data-icon="💑">Datos de la Pareja <span class="optional-badge" id="pareja-badge">Opcional</span></h3>
+    <p class="helper-text" style="margin-bottom: 20px;">Complete esta sección solo si la paciente tiene pareja o el objetivo lo requiere</p>
+    
+    <div class="form-row">
+      <div class="form-group">
+        <label for="{{ pareja_form.nombre.id_for_label }}">Nombre</label>
+        {{ pareja_form.nombre }}
+      </div>
+      <div class="form-group">
+        <label for="{{ pareja_form.apellido.id_for_label }}">Apellido</label>
+        {{ pareja_form.apellido }}
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="{{ pareja_form.sexo.id_for_label }}">Sexo</label>
+        {{ pareja_form.sexo }}
+      </div>
+      <div class="form-group">
+        <label for="{{ pareja_form.fecha_nacimiento.id_for_label }}">Fecha de Nacimiento</label>
+        {{ pareja_form.fecha_nacimiento }}
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="{{ pareja_form.dni.id_for_label }}">DNI</label>
+        {{ pareja_form.dni }}
+      </div>
+      <div class="form-group">
+        <label for="{{ pareja_form.ocupacion.id_for_label }}">Ocupación</label>
+        {{ pareja_form.ocupacion }}
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="{{ pareja_form.cobertura_medica.id_for_label }}">Cobertura médica</label>
+        {{ pareja_form.cobertura_medica }}
+      </div>
+      <div class="form-group">
+        <label for="{{ pareja_form.numero_socio.id_for_label }}">Número de socio</label>
+        {{ pareja_form.numero_socio }}
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="{{ pareja_form.domicilio.id_for_label }}">Domicilio</label>
+        {{ pareja_form.domicilio }}
+      </div>
+      <div class="form-group">
+        <label for="{{ pareja_form.localidad.id_for_label }}">Localidad</label>
+        {{ pareja_form.localidad }}
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="{{ pareja_form.celular.id_for_label }}">Celular</label>
+        {{ pareja_form.celular }}
+      </div>
+      <div class="form-group">
+        <label for="{{ pareja_form.email.id_for_label }}">Email</label>
+        {{ pareja_form.email }}
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="{{ pareja_form.color_ojos_pareja.id_for_label }}">Color de Ojos (pareja)</label>
+        {{ pareja_form.color_ojos_pareja }}
+      </div>
+      <div class="form-group">
+        <label for="{{ pareja_form.color_cabello_pareja.id_for_label }}">Color de Cabello (pareja)</label>
+        {{ pareja_form.color_cabello_pareja }}
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="{{ pareja_form.altura_pareja.id_for_label }}">Altura (cm) pareja</label>
+        {{ pareja_form.altura_pareja }}
+      </div>
+      <div class="form-group">
+        <label for="{{ pareja_form.etnia_pareja.id_for_label }}">Etnia (pareja)</label>
+        {{ pareja_form.etnia_pareja }}
+      </div>
+    </div>
+
+    <div class="form-row solo-m">
+      <div class="form-group">
+        <label for="{{ pareja_form.antecedentes_masculinos.id_for_label }}">Antecedentes (pareja masculina)</label>
+        {{ pareja_form.antecedentes_masculinos }}
+      </div>
+      <div class="form-group">
+        <label for="{{ pareja_form.antecedentes_personales.id_for_label }}">Antecedentes personales</label>
+        {{ pareja_form.antecedentes_personales }}
+      </div>
+    </div>
+
+    <div class="form-row solo-m">
+      <div class="form-group">
+        <label for="{{ pareja_form.antecedentes_familiares.id_for_label }}">Antecedentes familiares</label>
+        {{ pareja_form.antecedentes_familiares }}
+      </div>
+      <div class="form-group">
+        <label for="{{ pareja_form.antecedentes_genitales.id_for_label }}">Antecedentes genitales</label>
+        {{ pareja_form.antecedentes_genitales }}
+      </div>
+    </div>
+
+    <div class="form-row solo-m">
+      <div class="form-group">
+        <label for="{{ pareja_form.examen_fisico.id_for_label }}">Examen físico</label>
+        {{ pareja_form.examen_fisico }}
+      </div>
+      <div class="form-group">
+        <label for="{{ pareja_form.cantidad_hijos.id_for_label }}">Cantidad de hijos</label>
+        {{ pareja_form.cantidad_hijos }}
+      </div>
+    </div>
+  </div>
+
+  <!-- Acciones -->
+  <div class="form-actions">
+    <a href="{% url 'main:mis_pacientes' %}" class="btn btn-secondary">
+      ← Cancelar
+    </a>
+    <button type="submit" class="btn btn-primary">
+      💾 Guardar Consulta
+    </button>
+  </div>
+</form>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  const form = document.getElementById("consultaForm");
+  
+  // Campos requeridos para validación general
+  const requiredFieldNames = [
+    'objetivo', 'observaciones_iniciales', 'antecedentes_clinicos',
+    'antecedentes_familiares', 'antecedentes_ginecologicos', 
+    'edad_primera_menstruacion', 'G', 'P', 'AB', 'EP',
+    'examen_fisico', 'color_ojos', 'color_cabello', 'altura', 'etnia',
+    'estudios_prequirurgicos', 'estudios_hormonales', 'estudios_ginecologicos',
+    'firma_medico'
+  ];
+
+  const objetivosParejaRequerida = ['ropa'];
+  const objetivosParejaOpcional = ['propios'];
+  const camposParejaBase = [
+    'apellido','nombre','dni','fecha_nacimiento','ocupacion','cobertura_medica','numero_socio',
+    'domicilio','localidad','celular','email','color_ojos_pareja','color_cabello_pareja',
+    'altura_pareja','etnia_pareja'
+  ];
+  const camposParejaMasculino = camposParejaBase.concat([
+    'antecedentes_masculinos','antecedentes_personales','antecedentes_familiares',
+    'antecedentes_genitales','examen_fisico','cantidad_hijos'
+  ]);
+  const parejaFieldNames = camposParejaMasculino.concat(['nombre','sexo']); // para limpieza
+
+  const objetivoField = form.querySelector('[name="objetivo"]');
+  const parejaSection = document.getElementById('pareja-section');
+  const parejaBadge = document.getElementById('pareja-badge');
+  const sexoParejaField = form.querySelector('[name="sexo"]');
+
+  // Marcar campos requeridos visualmente
+  requiredFieldNames.forEach(fieldName => {
+    const field = form.querySelector(`[name="${fieldName}"]`);
+    if (field) {
+      const label = form.querySelector(`label[for="${field.id}"]`);
+      if (label && !label.classList.contains('required')) {
+        label.classList.add('required');
+      }
+    }
+  });
+
+  function updateParejaVisibility() {
+    const obj = objetivoField?.value || '';
+    const requiere = objetivosParejaRequerida.includes(obj);
+    const opcional = objetivosParejaOpcional.includes(obj);
+    if (parejaSection && parejaBadge) {
+      if (requiere || opcional) {
+        parejaSection.style.display = '';
+        parejaBadge.textContent = requiere ? 'Requerida (ROPA)' : 'Opcional (propios)';
+      } else {
+        parejaSection.style.display = 'none';
+        parejaBadge.textContent = 'Opcional';
+        parejaFieldNames.forEach(name => {
+          const field = form.querySelector(`[name="${name}"]`);
+          if (field) {
+            field.value = '';
+            field.classList.remove('is-invalid');
+          }
+        });
+      }
+    }
+    updateSexoFields();
+  }
+
+  function updateSexoFields() {
+    const sexoVal = sexoParejaField?.value || '';
+    const soloMBlocks = parejaSection?.querySelectorAll('.solo-m') || [];
+    soloMBlocks.forEach(block => {
+      if (sexoVal === 'M') {
+        block.style.display = 'grid';
+      } else {
+        block.style.display = 'none';
+        // Limpiar campos masculinos cuando no aplican
+        block.querySelectorAll('input, textarea, select').forEach(f => {
+          f.value = '';
+          f.classList.remove('is-invalid');
+        });
+      }
+    });
+  }
+
+  // Validación al enviar
+  form.addEventListener("submit", function(e) {
+    let hasErrors = false;
+    const obj = objetivoField?.value || '';
+    const requierePareja = objetivosParejaRequerida.includes(obj);
+    const parejaOpcional = objetivosParejaOpcional.includes(obj);
+    
+    // Limpiar estados previos
+    form.querySelectorAll('.form-control, .form-select, input[type="file"]').forEach(field => {
+      field.classList.remove('is-invalid');
+    });
+
+    // Validar cada campo requerido
+    requiredFieldNames.forEach(fieldName => {
+      const field = form.querySelector(`[name="${fieldName}"]`);
+      if (field) {
+        if (field.multiple) {
+          const selectedOptions = Array.from(field.selectedOptions);
+          if (selectedOptions.length === 0) {
+            field.classList.add('is-invalid');
+            hasErrors = true;
+          }
+        } else if (field.type === 'file') {
+          if (!field.files || field.files.length === 0) {
+            field.classList.add('is-invalid');
+            hasErrors = true;
+          }
+        } else {
+          const value = field.value?.trim() || '';
+          if (!value) {
+            field.classList.add('is-invalid');
+            hasErrors = true;
+          }
+        }
+      }
+    });
+
+    // Validar pareja según objetivo
+    const sexoPareja = form.querySelector('[name="sexo"]');
+    const parejaCampos = parejaFieldNames.map(name => form.querySelector(`[name="${name}"]`));
+    const parejaCompletada = parejaCampos.some(f => f && f.value.trim() !== '');
+    const mostrarPareja = requierePareja || parejaOpcional;
+
+    let camposRequeridos = [];
+    if (requierePareja || parejaCompletada) {
+      const sexoVal = sexoPareja?.value || '';
+      if (sexoVal === 'M') {
+        camposRequeridos = camposParejaMasculino;
+      } else if (sexoVal === 'F') {
+        camposRequeridos = camposParejaBase;
+      } else {
+        camposRequeridos = ['sexo'];
+      }
+    }
+    if (requierePareja && !parejaCompletada) {
+      camposRequeridos = camposParejaBase;
+    }
+    if (requierePareja && sexoPareja && sexoPareja.value !== 'F') {
+      sexoPareja.classList.add('is-invalid');
+      hasErrors = true;
+    }
+    if (obj === 'propios' && parejaCompletada && sexoPareja && sexoPareja.value !== 'M') {
+      sexoPareja.classList.add('is-invalid');
+      hasErrors = true;
+    }
+    // Si objetivo no muestra pareja y no hay datos, saltar
+    if (!mostrarPareja && !parejaCompletada) {
+      camposRequeridos = [];
+    }
+    camposRequeridos.forEach(name => {
+      const field = form.querySelector(`[name="${name}"]`);
+      if (field && (!field.value || field.value.trim() === '')) {
+        field.classList.add('is-invalid');
+        hasErrors = true;
+      }
+    });
+
+    // Validar estudios de semen si pareja masculina (propios)
+    const estudiosSemen = form.querySelector('[name="estudios_semen"]');
+    if (sexoPareja && estudiosSemen && (parejaCompletada || requierePareja) && sexoPareja.value === 'M') {
+      const selectedOptions = Array.from(estudiosSemen.selectedOptions);
+      if (selectedOptions.length === 0) {
+        estudiosSemen.classList.add('is-invalid');
+        hasErrors = true;
+      }
+    }
+
+    if (hasErrors) {
+      e.preventDefault();
+      const firstInvalid = form.querySelector('.is-invalid');
+      if (firstInvalid) {
+        firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        firstInvalid.focus();
+      }
+      alert('⚠️ Por favor complete todos los campos obligatorios marcados con *');
+    }
+  });
+  
+  // Remover estado de error cuando el usuario interactúa
+  form.querySelectorAll('.form-control, .form-select, input[type="file"]').forEach(field => {
+    field.addEventListener('input', function() {
+      this.classList.remove('is-invalid');
+    });
+    field.addEventListener('change', function() {
+      this.classList.remove('is-invalid');
+    });
+  });
+
+  if (objetivoField) {
+    objetivoField.addEventListener('change', updateParejaVisibility);
+    updateParejaVisibility();
+  }
+  if (sexoParejaField) {
+    sexoParejaField.addEventListener('change', updateSexoFields);
+    updateSexoFields();
+  }
+});
+</script>
+{% endblock %}

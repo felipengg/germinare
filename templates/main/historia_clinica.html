@@ -1,0 +1,350 @@
+{% extends 'base.html' %}
+
+{% block title %}Historia Clínica - Germinare{% endblock %}
+
+{% block extra_css %}
+<style>
+  .patient-id {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 15px 25px;
+    border-radius: 10px;
+    font-weight: 600;
+  }
+  
+  .patient-id .label {
+    font-size: 0.85em;
+    opacity: 0.9;
+    display: block;
+  }
+  
+  .patient-id .value {
+    font-size: 1.3em;
+    margin-top: 5px;
+  }
+  
+  .section-card {
+    background: white;
+    padding: 30px;
+    border-radius: 10px;
+    margin-bottom: 25px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  }
+  
+  .section-card h2 {
+    color: #667eea;
+    margin-bottom: 20px;
+    font-size: 1.5em;
+    border-bottom: 2px solid #f0f0f0;
+    padding-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  
+  .section-card h2 .icon {
+    font-size: 1.2em;
+  }
+  
+  .data-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+  }
+  
+  .data-item {
+    padding: 15px;
+    background: #f8f9fa;
+    border-radius: 8px;
+    border-left: 4px solid #667eea;
+  }
+  
+  .data-label {
+    color: #999;
+    font-size: 0.85em;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 8px;
+    font-weight: 600;
+  }
+  
+  .data-value {
+    color: #333;
+    font-size: 1.1em;
+    font-weight: 500;
+  }
+  
+  .alert-info {
+    background: #d1ecf1;
+    color: #0c5460;
+    padding: 15px 20px;
+    border-radius: 8px;
+    border-left: 4px solid #17a2b8;
+    margin-bottom: 25px;
+  }
+  
+  .empty-section {
+    text-align: center;
+    padding: 40px;
+    color: #999;
+    background: #f8f9fa;
+    border-radius: 8px;
+    border: 2px dashed #e0e0e0;
+  }
+  
+  .empty-section .icon {
+    font-size: 3em;
+    margin-bottom: 10px;
+    display: block;
+  }
+  
+  .timeline {
+    position: relative;
+    padding-left: 30px;
+  }
+  
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 8px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: #e0e0e0;
+  }
+  
+  .timeline-item {
+    position: relative;
+    padding-bottom: 30px;
+  }
+  
+  .timeline-item::before {
+    content: '';
+    position: absolute;
+    left: -26px;
+    top: 5px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #667eea;
+    border: 3px solid white;
+    box-shadow: 0 0 0 2px #667eea;
+  }
+  
+  .timeline-date {
+    color: #667eea;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+  
+  .timeline-content {
+    background: #f8f9fa;
+    padding: 15px;
+    border-radius: 8px;
+  }
+  
+  .timeline-title {
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 5px;
+  }
+  
+  .timeline-description {
+    color: #666;
+    font-size: 0.95em;
+  }
+  
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+  }
+  
+  .stat-card {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 25px;
+    border-radius: 10px;
+    text-align: center;
+  }
+  
+  .stat-value {
+    font-size: 2.5em;
+    font-weight: 700;
+    margin-bottom: 5px;
+  }
+  
+  .stat-label {
+    font-size: 0.9em;
+    opacity: 0.9;
+  }
+  
+  @media (max-width: 768px) {
+    .page-header {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 15px;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Historia Clínica</h1>
+    <p class="subtitle">{{ paciente.get_nombre_completo }}</p>
+  </div>
+</div>
+
+<div class="alert-info">
+  <strong>📌 Información importante:</strong> Esta es una vista resumida de su historia clínica. Para más detalles o documentación completa, consulte con el personal médico.
+</div>
+
+<!-- Datos Personales y Demográficos -->
+<div class="section-card">
+  <h2><span class="icon">👤</span> Datos Personales</h2>
+  <div class="data-grid">
+    <div class="data-item">
+      <div class="data-label">Nombre Completo</div>
+      <div class="data-value">{{ paciente.get_nombre_completo }}</div>
+    </div>
+    <div class="data-item">
+      <div class="data-label">DNI</div>
+      <div class="data-value">{{ paciente.dni }}</div>
+    </div>
+    <div class="data-item">
+      <div class="data-label">Fecha de Nacimiento</div>
+      <div class="data-value">{{ paciente.fecha_nacimiento|date:"d/m/Y" }}</div>
+    </div>
+    <div class="data-item">
+      <div class="data-label">Edad</div>
+      <div class="data-value">{{ paciente.get_edad }} años</div>
+    </div>
+    <div class="data-item">
+      <div class="data-label">Sexo</div>
+      <div class="data-value">{{ paciente.get_sexo_display }}</div>
+    </div>
+    <div class="data-item">
+      <div class="data-label">Ocupación</div>
+      <div class="data-value">{{ paciente.ocupacion|default:"No especificada" }}</div>
+    </div>
+  </div>
+</div>
+
+<!-- Datos de Contacto -->
+<div class="section-card">
+  <h2><span class="icon">📞</span> Información de Contacto</h2>
+  <div class="data-grid">
+    <div class="data-item">
+      <div class="data-label">Email</div>
+      <div class="data-value">{{ paciente.mail }}</div>
+    </div>
+    <div class="data-item">
+      <div class="data-label">Teléfono</div>
+      <div class="data-value">{{ paciente.telefono }}</div>
+    </div>
+    <div class="data-item">
+      <div class="data-label">Cobertura Médica</div>
+      <div class="data-value">{{ paciente.cobertura_medica|default:"Sin cobertura" }}</div>
+    </div>
+    <div class="data-item">
+      <div class="data-label">Número de Socio</div>
+      <div class="data-value">{{ paciente.nro_socio|default:"N/A" }}</div>
+    </div>
+  </div>
+</div>
+
+<!-- Estadísticas de Atención -->
+<!-- NO ME PARECE NECESARIO MOSTRAR
+<div class="section-card">
+  <h2><span class="icon">📊</span> Resumen de Atención</h2>
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-value">{{ cant_consultas }}</div>
+      <div class="stat-label">Consultas Realizadas</div>
+    </div>
+    <div class="stat-card" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+      <div class="stat-value">{{ cant_tratamientos_activos }}</div>
+      <div class="stat-label">Tratamientos Activos</div>
+    </div>
+    <div class="stat-card" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+      <div class="stat-value">{{ cant_estudios }}</div>
+      <div class="stat-label">Estudios Realizados</div>
+    </div>
+  </div>
+</div>
+-->
+<!-- Antecedentes Médicos 
+<div class="section-card">
+  <h2><span class="icon">🩺</span> Antecedentes Médicos</h2>
+  <div class="empty-section">
+    <span class="icon">📋</span>
+    <p><strong>Sin antecedentes registrados</strong></p>
+    <p style="margin-top: 10px; font-size: 0.9em;">Los antecedentes médicos serán completados durante la primera consulta.</p>
+  </div>
+</div>
+-->
+<h2><span class="icon">🩺</span> Antecedentes Médicos</h2>
+
+{% if primera_consulta %}
+<div class="data-grid">
+
+    {% if primera_consulta.antecedentes_clinicos %}
+    <div class="data-item">
+        <div class="data-label">Antecedentes Clínicos</div>
+        <div class="data-value">{{ primera_consulta.antecedentes_clinicos }}</div>
+    </div>
+    {% endif %}
+
+    {% if primera_consulta.antecedentes_familiares %}
+    <div class="data-item">
+        <div class="data-label">Antecedentes Familiares</div>
+        <div class="data-value">{{ primera_consulta.antecedentes_familiares }}</div>
+    </div>
+    {% endif %}
+
+    {% if primera_consulta.antecedentes_ginecologicos %}
+    <div class="data-item">
+        <div class="data-label">Antecedentes Ginecológicos</div>
+        <div class="data-value">{{ primera_consulta.antecedentes_ginecologicos }}</div>
+    </div>
+    {% endif %}
+
+    {% if primera_consulta.observaciones %}
+    <div class="data-item">
+        <div class="data-label">Observaciones</div>
+        <div class="data-value">{{ primera_consulta.observaciones }}</div>
+    </div>
+    {% endif %}
+
+</div>
+{% else %}
+<div class="empty-section">
+    <span class="icon">📋</span>
+    <p><strong>Sin antecedentes registrados</strong></p>
+    <p>Los antecedentes médicos serán completados durante la primera consulta.</p>
+</div>
+{% endif %}
+
+
+
+<!-- Información Adicional -->
+<div class="section-card">
+  <h2><span class="icon">ℹ️</span> Información del Registro</h2>
+  <div class="data-grid">
+    <div class="data-item">
+      <div class="data-label">Fecha de Registro</div>
+      <div class="data-value">{{ paciente.fecha_registro|date:"d/m/Y H:i" }}</div>
+    </div>
+    <div class="data-item">
+      <div class="data-label">Última Actualización</div>
+      <div class="data-value">{{ paciente.fecha_actualizacion|date:"d/m/Y H:i" }}</div>
+    </div>
+    <div class="data-item">
+      <div class="data-label">Estado de Cuenta</div>
+      <div class="data-value">{% if paciente.activo %}Activa ✓{% else %}Inactiva{% endif %}</div>
+    </div>
+  </div>
+</div>
+{% endblock %}

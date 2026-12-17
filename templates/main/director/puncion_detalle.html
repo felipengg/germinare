@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Detalle de Punción{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>🩺 Detalle de Punción</h1>
+    <p class="subtitle">ID Punción: {{ puncion.id }}</p>
+</div>
+
+<div class="card" style="padding:20px; margin-bottom:20px;">
+    <h2>Información General</h2>
+    <hr>
+    <p><strong>Fecha:</strong> {{ puncion.fecha }}</p>
+    <p><strong>Hora:</strong> {{ puncion.hora }}</p>
+    <p><strong>Quirófano:</strong> {{ puncion.numero_quirofano }}</p>
+</div>
+
+<div class="card" style="padding:20px; margin-bottom:20px;">
+    <h2>Operador</h2>
+    <hr>
+    <p><strong>Nombre:</strong> {{ puncion.operador.get_nombre_completo }}</p>
+    <p><strong>DNI:</strong> {{ puncion.operador.dni }}</p>
+</div>
+
+<div class="card" style="padding:20px; margin-bottom:20px;">
+    <h2>Paciente</h2>
+    <hr>
+    <p><strong>Nombre:</strong> {{ puncion.paciente.get_nombre_completo }}</p>
+    <p><strong>DNI:</strong> {{ puncion.paciente.dni }}</p>
+</div>
+
+<div class="card" style="padding:20px;">
+    <h2>Ovocitos Extraídos</h2>
+    <hr>
+    {% if puncion.ovocitos.all %}
+    <ul>
+        {% for ovo in puncion.ovocitos.all %}
+        <li>
+            <a href="{% url 'main:director_ovocito_detalle' ovo.id %}">
+                🧬 Ovocito {{ ovo.identificador }}
+            </a>
+        </li>
+        {% endfor %}
+    </ul>
+    {% else %}
+    <div class="alert alert-info">No hay ovocitos asociados a esta punción.</div>
+    {% endif %}
+</div>
+
+{% endblock %}

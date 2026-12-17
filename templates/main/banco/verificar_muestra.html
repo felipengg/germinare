@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}Verificar Muestra - Banco de Semen{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Verificar Muestra</h1>
+    <p class="subtitle">Comprobar si un paciente tiene muestras activas</p>
+</div>
+
+<div class="info-card">
+    <form method="POST">
+        {% csrf_token %}
+        <div class="form-group">
+            <label for="dni">DNI del Paciente</label>
+            <input id="dni" class="form-control" type="text" name="dni" required>
+        </div>
+        <button type="submit" class="btn btn-info">Verificar</button>
+    </form>
+        </form>
+
+        <!-- Botón volver al menú de Banco de Semen -->
+        <div style="margin-top:12px;">
+            <a href="{% url 'main:banco_semen' %}" class="btn btn-secondary">← Volver al Banco de Semen</a>
+        </div>
+
+        {# Evitar cartel duplicado: si existen messages (framework) no renderizamos resultado adicional #}
+        {% if messages %}
+            {# Los mensajes globales se muestran en base.html #}
+        {% else %}
+            {% if resultado %}
+                <div class="alert alert-info" style="margin-top:12px;">{{ resultado.message }}</div>
+                {% if resultado.exists %}
+                    <div style="margin-top:8px;">✅ Tiene muestras activas</div>
+                {% else %}
+                    <div style="margin-top:8px;">❌ No tiene muestras activas</div>
+                {% endif %}
+            {% endif %}
+        {% endif %}
+</div>
+
+{% endblock %}

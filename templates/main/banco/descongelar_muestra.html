@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}Descongelar Muestra - Banco de Semen{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Descongelar Muestra</h1>
+    <p class="subtitle">Registrar la descongelación de una muestra</p>
+</div>
+
+<div class="info-card">
+    <form method="POST">
+        {% csrf_token %}
+        <div class="form-group">
+            <label for="dni">DNI del Paciente</label>
+            <input id="dni" class="form-control" type="text" name="dni" required>
+        </div>
+        <button type="submit" class="btn btn-danger">Descongelar</button>
+    </form>
+
+    <!-- Botón volver al menú de Banco de Semen -->
+    <div style="margin-top:12px;">
+        <a href="{% url 'main:banco_semen' %}" class="btn btn-secondary">← Volver al Banco de Semen</a>
+    </div>
+
+    {# Evitar cartel duplicado: si existen messages (framework) no renderizamos resultado adicional #}
+    {% if messages %}
+        {# Los mensajes globales se muestran en base.html #}
+    {% else %}
+        {% if resultado %}
+            <div class="alert alert-info" style="margin-top:12px;">{{ resultado.message }}</div>
+        {% endif %}
+    {% endif %}
+</div>
+
+{% endblock %}

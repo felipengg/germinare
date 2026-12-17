@@ -1,0 +1,830 @@
+{% extends 'base.html' %}
+
+{% block title %}Detalle Embrión {{ embrion.identificador }} - Germinare{% endblock %}
+
+{% block extra_css %}
+<style>
+
+  .pgt-badge{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  padding:8px 14px;
+  border-radius:20px;
+  font-size:0.85em;
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:0.4px;
+}
+
+/* Estados PGT */
+.pgt-no_requerido{
+  background:#e0e7ff;
+  color:#3730a3;
+}
+
+.pgt-pendiente{
+  background:#fff3cd;
+  color:#856404;
+}
+
+.pgt-aprobado{
+  background:#d4edda;
+  color:#155724;
+}
+
+.pgt-no_aprobado{
+  background:#f8d7da;
+  color:#721c24;
+}
+
+/* Caja PGT (formulario) */
+.pgt-box{
+  background:#fafafa;
+  border:1px solid #eee;
+  border-radius:12px;
+  padding:16px 18px;
+  margin-top:10px;
+}
+
+.pgt-form{
+  display:flex;
+  flex-wrap:wrap;
+  gap:12px;
+  align-items:center;
+}
+
+.pgt-form select,
+.pgt-form input[type="text"]{
+  border:1px solid #e5e7eb;
+  border-radius:8px;
+  padding:10px 12px;
+  font-size:0.95em;
+}
+
+.pgt-form select{
+  background:#fff;
+  font-weight:600;
+}
+
+.pgt-warning{
+  font-size:0.9em;
+  font-weight:600;
+  color:#b45309;
+  background:#fffbeb;
+  border:1px solid #fde68a;
+  padding:10px 14px;
+  border-radius:10px;
+}
+
+.pgt-info-box{
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  padding:14px 16px;
+  border-radius:10px;
+  font-weight:600;
+}
+
+/* Variantes por estado */
+.pgt-info-no_requerido{
+  background:#eef2ff;
+  color:#3730a3;
+}
+
+.pgt-info-pendiente{
+  background:#fffbeb;
+  color:#92400e;
+}
+
+.pgt-info-aprobado{
+  background:#ecfdf5;
+  color:#065f46;
+}
+
+.pgt-info-no_aprobado{
+  background:#fef2f2;
+  color:#991b1b;
+}
+
+.pgt-info-title{
+  font-size:0.75em;
+  text-transform:uppercase;
+  letter-spacing:0.5px;
+  opacity:0.85;
+}
+
+.pgt-info-value{
+  font-size:1.05em;
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+  .seguimiento-box{
+  background:#fafafa;
+  border:1px solid #eee;
+  border-radius:12px;
+  padding:14px 16px;
+}
+
+.seguimiento-form{
+  display:grid;
+  grid-template-columns: 1fr 1fr;
+  gap:12px 16px;
+  margin-top:10px;
+}
+
+.seguimiento-form .full{
+  grid-column: 1 / -1;
+}
+
+.chk{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  background:#fff;
+  border:1px solid #eee;
+  border-radius:10px;
+  padding:10px 12px;
+}
+
+.seguimiento-list{
+  margin-top:14px;
+}
+
+.seguimiento-item{
+  padding:12px 0;
+  border-bottom:1px dashed #e5e7eb;
+}
+
+.seguimiento-item:last-child{
+  border-bottom:none;
+}
+
+.seguimiento-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  font-weight:600;
+}
+
+.seguimiento-meta{
+  margin-top:4px;
+  font-size:12px;
+  color:#6b7280;
+}
+
+.btn-guardar-seg{
+  border:none;
+  border-radius:10px;
+  padding:10px 14px;
+  font-weight:600;
+  cursor:pointer;
+  background:#667eea;
+  color:#fff;
+}
+
+.btn-guardar-seg:hover{
+  filter:brightness(0.95);
+}
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #667eea;
+    text-decoration: none;
+    font-weight: 500;
+    margin-bottom: 20px;
+    padding: 8px 15px;
+    border-radius: 8px;
+    transition: all 0.2s;
+  }
+  
+  .back-link:hover {
+    background: #f0f0ff;
+    transform: translateX(-5px);
+  }
+  
+  .embrion-header-card {
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    margin-bottom: 30px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  }
+  
+  .header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    padding-bottom: 20px;
+    border-bottom: 2px solid #f0f0f0;
+  }
+  
+  .header-title {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+  }
+  
+  .header-title h1 {
+    margin: 0;
+    color: #333;
+    font-size: 1.8em;
+  }
+  
+  .estado-badge {
+    padding: 8px 20px;
+    border-radius: 25px;
+    font-size: 0.9em;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  
+  .estado-activo {
+    background: #d4edda;
+    color: #155724;
+  }
+  
+  .estado-descartado {
+    background: #f8d7da;
+    color: #721c24;
+  }
+  
+  .estado-criopreservado {
+    background: #cce5ff;
+    color: #004085;
+  }
+  
+  .estado-transferido {
+    background: #d1ecf1;
+    color: #0c5460;
+  }
+  
+  .identificador-box {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 20px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 10px;
+    color: white;
+  }
+  
+  .identificador-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5em;
+    font-weight: 700;
+  }
+  
+  .identificador-datos h3 {
+    margin: 0 0 5px 0;
+    font-size: 1.3em;
+  }
+  
+  .identificador-datos p {
+    margin: 0;
+    opacity: 0.9;
+    font-size: 0.95em;
+  }
+  
+  .details-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 25px;
+    margin-top: 30px;
+  }
+  
+  .detail-section {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  }
+  
+  .section-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.2em;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 20px;
+    padding-bottom: 15px;
+    border-bottom: 2px solid #f0f0f0;
+  }
+  
+  .section-title .icon {
+    font-size: 1.3em;
+  }
+  
+  .info-row {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin-bottom: 15px;
+  }
+  
+  .info-label {
+    font-size: 0.85em;
+    color: #999;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-weight: 600;
+  }
+  
+  .info-value {
+    color: #333;
+    font-size: 1.05em;
+    font-weight: 500;
+  }
+  
+  .calidad-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 15px;
+    border-radius: 8px;
+    font-weight: 600;
+  }
+  
+  .calidad-1 {
+    background: #d4edda;
+    color: #155724;
+  }
+  
+  .calidad-2 {
+    background: #d1ecf1;
+    color: #0c5460;
+  }
+  
+  .calidad-3 {
+    background: #fff3cd;
+    color: #856404;
+  }
+  
+  .calidad-4 {
+    background: #f8d7da;
+    color: #721c24;
+  }
+  
+  .calidad-5 {
+    background: #e2e3e5;
+    color: #383d41;
+  }
+  
+  .stars {
+    display: inline-flex;
+    gap: 2px;
+  }
+  
+  @media (max-width: 768px) {
+    .details-grid {
+      grid-template-columns: 1fr;
+    }
+    
+    .header-top {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 15px;
+    }
+    
+    .identificador-box {
+      flex-direction: column;
+      text-align: center;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<a href="{% url 'main:embrion_list' %}" class="back-link">
+  ← Volver a Lista de Embriones
+</a>
+
+<div class="embrion-header-card">
+  <div class="header-top">
+    <div class="header-title">
+      <h1>🧬 {{ embrion.identificador }}</h1>
+    </div>
+    <span class="estado-badge estado-{{ embrion.estado }}">
+      {{ embrion.get_estado_display }}
+    </span>
+  </div>
+  
+  <div class="identificador-box">
+    <div class="identificador-icon">
+      🧬
+    </div>
+    <div class="identificador-datos">
+      <h3>{{ embrion.identificador }}</h3>
+      <p>Paciente: {{ embrion.paciente.get_nombre_completo }} | Tratamiento #{{ embrion.tratamiento.id_tratamiento }}</p>
+    </div>
+  </div>
+</div>
+
+<div class="details-grid">
+  <div class="detail-section">
+    <div class="section-title">
+      <span class="icon">📋</span>
+      <span>Información General</span>
+    </div>
+    
+    <div class="info-row">
+      <span class="info-label">Identificador</span>
+      <span class="info-value">{{ embrion.identificador }}</span>
+    </div>
+    
+    <div class="info-row">
+      <span class="info-label">Fecha de Fecundación</span>
+      <span class="info-value">{{ embrion.fecha_fecundacion|date:"d/m/Y" }}</span>
+    </div>
+    
+    <div class="info-row">
+      <span class="info-label">Estado Actual</span>
+      <span class="info-value">{{ embrion.get_estado_display }}</span>
+    </div>
+    
+    {% if embrion.fecha_cambio_estado %}
+    <div class="info-row">
+      <span class="info-label">Fecha de Cambio de Estado</span>
+      <span class="info-value">{{ embrion.fecha_cambio_estado|date:"d/m/Y H:i" }}</span>
+    </div>
+    {% endif %}
+    
+    <div class="info-row">
+      <span class="info-label">Técnica de Fecundación</span>
+      <span class="info-value">{{ embrion.get_tecnica_display }}</span>
+    </div>
+  </div>
+  
+  <div class="detail-section">
+    <div class="section-title">
+      <span class="icon">⭐</span>
+      <span>Calidad del Embrión</span>
+    </div>
+    
+    <div class="info-row">
+      <span class="info-label">Calidad</span>
+      <span class="info-value">
+        <div class="calidad-indicator calidad-{{ embrion.calidad }}">
+          <span class="stars">
+            {% for i in "12345" %}
+              {% if forloop.counter <= embrion.calidad %}
+                ⭐
+              {% else %}
+                ☆
+              {% endif %}
+            {% endfor %}
+          </span>
+          <span>{{ embrion.get_calidad_display }}</span>
+        </div>
+      </span>
+    </div>
+  </div>
+
+  <div class="detail-section">
+    <span class="section-title">PGT</span>
+
+    <div class="pgt-info-box pgt-info-{{ embrion.pgt_estado }}">
+      <span class="pgt-info-title">Estado PGT</span>
+      <span class="pgt-info-value">
+        🧬 {{ embrion.get_pgt_estado_display }}
+      </span>
+    </div>
+  </div>
+
+  {% if embrion.pgt_fecha %}
+  <div class="detail-section">
+    <span class="section-title">Fecha PGT</span>
+    <span class="info-value">{{ embrion.pgt_fecha|date:"d/m/Y" }}</span>
+  </div>
+  {% endif %}
+  
+  <div class="detail-section">
+    <div class="section-title">
+      <span class="icon">👤</span>
+      <span>Paciente</span>
+    </div>
+    
+    <div class="info-row">
+      <span class="info-label">Nombre Completo</span>
+      <span class="info-value">{{ embrion.paciente.get_nombre_completo }}</span>
+    </div>
+    
+    <div class="info-row">
+      <span class="info-label">DNI</span>
+      <span class="info-value">{{ embrion.paciente.dni }}</span>
+    </div>
+    
+    <div class="info-row">
+      <span class="info-label">Tratamiento</span>
+      <span class="info-value">
+        <a href="{% url 'main:detalle_tratamiento' embrion.tratamiento.id_tratamiento %}">
+          Tratamiento #{{ embrion.tratamiento.id_tratamiento }}
+        </a>
+      </span>
+    </div>
+  </div>
+  
+  <div class="detail-section">
+    <div class="section-title">
+      <span class="icon">🥚</span>
+      <span>Ovocito Utilizado</span>
+    </div>
+    
+    <div class="info-row">
+      <span class="info-label">Identificador</span>
+      <span class="info-value">
+        <a href="{% url 'main:detalle_ovocito' embrion.ovocito.id %}">
+          {{ embrion.ovocito.identificador }}
+        </a>
+      </span>
+    </div>
+    
+    <div class="info-row">
+      <span class="info-label">Estado del Ovocito</span>
+      <span class="info-value">{{ embrion.ovocito.get_estado_actual_display }}</span>
+    </div>
+    
+    {% if embrion.ovocito.puncion %}
+    <div class="info-row">
+      <span class="info-label">Punción</span>
+      <span class="info-value">
+        {{ embrion.ovocito.puncion.fecha|date:"d/m/Y" }} - 
+        {{ embrion.ovocito.puncion.hora|time:"H:i" }}hs
+      </span>
+    </div>
+    {% endif %}
+  </div>
+  
+  <div class="detail-section">
+    <div class="section-title">
+      <span class="icon">💧</span>
+      <span>Información del Semen</span>
+    </div>
+    
+    <div class="info-row">
+      <span class="info-label">Origen</span>
+      <span class="info-value">
+        {% if embrion.semen_pareja %}
+          Semen de la pareja
+        {% else %}
+          Semen de donante
+        {% endif %}
+      </span>
+    </div>
+    
+    <div class="info-row">
+      <span class="info-label">Información Adicional</span>
+      <span class="info-value">{{ embrion.info_semen }}</span>
+    </div>
+  </div>
+  
+  <div class="detail-section">
+    <div class="section-title">
+      <span class="icon">👨‍🔬</span>
+      <span>Personal</span>
+    </div>
+    
+    <div class="info-row">
+      <span class="info-label">Operador de Laboratorio</span>
+      <span class="info-value">{{ embrion.operador.get_nombre_completo }}</span>
+    </div>
+    
+    <div class="info-row">
+      <span class="info-label">Médico Tratante</span>
+      <span class="info-value">Dr. {{ embrion.tratamiento.medico.get_nombre_completo }}</span>
+    </div>
+    
+    <div class="info-row">
+      <span class="info-label">Fecha de Registro</span>
+      <span class="info-value">{{ embrion.creado_en|date:"d/m/Y H:i" }}</span>
+    </div>
+    
+    {% if embrion.actualizado_en != embrion.creado_en %}
+    <div class="info-row">
+      <span class="info-label">Última Actualización</span>
+      <span class="info-value">{{ embrion.actualizado_en|date:"d/m/Y H:i" }}</span>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+{% if embrion.observaciones %}
+<div class="detail-section" style="margin-top: 25px;">
+  <div class="section-title">
+    <span class="icon">📝</span>
+    <span>Observaciones</span>
+  </div>
+  
+  <div class="info-value" style="line-height: 1.6;">
+    {{ embrion.observaciones|linebreaks }}
+  </div>
+</div>
+{% endif %}
+
+{% if embrion.estado == 'transferido' %}
+<div class="detail-section" style="margin-top: 25px;">
+  <div class="section-title">
+    <span class="icon">📈</span>
+    <span>Seguimiento del embrión</span>
+  </div>
+
+  {% if puede_modificar %}
+    <div class="seguimiento-box">
+      <form method="post" action="{% url 'main:guardar_seguimiento_embrion' embrion.id %}">
+        {% csrf_token %}
+
+        <div class="seguimiento-form">
+          <label class="chk">
+            {{ form_seguimiento.se_embarazo }}
+            <span>Se embarazó</span>
+          </label>
+
+          <label class="chk">
+            {{ form_seguimiento.se_ve_ecografia }}
+            <span>Se ve en la ecografía</span>
+          </label>
+
+          <div class="full">
+            <label class="info-label">Nació vivo</label>
+            {{ form_seguimiento.nacio_vivo }}
+          </div>
+
+          <div class="full">
+            <label class="info-label">Causa (si no nació vivo)</label>
+            {{ form_seguimiento.causa_no_nace_vivo }}
+          </div>
+
+          <div class="full">
+            <label class="info-label">Nota</label>
+            {{ form_seguimiento.nota }}
+          </div>
+
+          <div class="full" style="display:flex; justify-content:flex-end;">
+            <button class="btn-guardar-seg" type="submit">💾 Guardar seguimiento</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  {% else %}
+    <span class="helper-text">Solo operador de laboratorio o director médico pueden cargar seguimiento.</span>
+  {% endif %}
+
+  <div class="seguimiento-list">
+    {% if seguimiento %}
+      <div class="seguimiento-item">
+        <div class="seguimiento-head">
+          <span>Estado actual</span>
+          <span class="seguimiento-meta">{{ seguimiento.updated_at|date:"d/m/Y H:i" }}hs</span>
+        </div>
+        <div class="seguimiento-meta">
+          Operador: {{ seguimiento.operador.get_nombre_completo|default:"-" }}
+        </div>
+
+        <div style="margin-top:8px;">
+          ✅ Embarazo: {{ seguimiento.se_embarazo|yesno:"Sí,No" }} ·
+          👀 Eco: {{ seguimiento.se_ve_ecografia|yesno:"Sí,No" }} ·
+          👶 Nació vivo:
+          {% if seguimiento.nacio_vivo is None %}
+            No informado
+          {% else %}
+            {{ seguimiento.nacio_vivo|yesno:"Sí,No" }}
+          {% endif %}
+        </div>
+
+        {% if seguimiento.nacio_vivo is False and seguimiento.causa_no_nace_vivo %}
+          <div class="seguimiento-meta" style="margin-top:6px;">
+            Causa: {{ seguimiento.causa_no_nace_vivo }}
+          </div>
+        {% endif %}
+
+        {% if seguimiento.nota %}
+          <div class="seguimiento-meta" style="margin-top:6px;">
+            Nota: {{ seguimiento.nota|linebreaks }}
+          </div>
+        {% endif %}
+      </div>
+    {% else %}
+      <span class="helper-text">Todavía no hay seguimiento cargado para este embrión.</span>
+    {% endif %}
+  </div>
+</div>
+{% endif %}
+
+{% if puede_modificar and embrion.estado in 'activo,criopreservado' %}
+<div class="detail-section" style="margin-top: 25px;">
+  <div class="section-title">
+    <span class="icon">⚙️</span>
+    <span>Acciones</span>
+  </div>
+  
+  <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+    {% if embrion.pgt_estado == 'pendiente' or embrion.pgt_estado == 'no_aprobado' %}
+      <span class="pgt-badge pgt-{{ embrion.pgt_estado }}">⚠️ No se puede transferir: PGT {{ embrion.get_pgt_estado_display }}.</span>
+    {% else %}
+    <form method="post" action="{% url 'main:cambiar_estado_embrion' embrion.id %}" style="display: inline;">
+      {% csrf_token %}
+      <input type="hidden" name="estado" value="transferido">
+      <button type="submit" class="btn-transferir" onclick="return confirm('¿Está seguro de que desea marcar este embrión como TRANSFERIDO?');">
+        <span class="icon">💉</span>
+        <span>Transferir Embrión</span>
+      </button>
+    </form>
+    {% endif %}
+    
+    <form method="post" action="{% url 'main:cambiar_estado_embrion' embrion.id %}" style="display: inline;">
+      {% csrf_token %}
+      <input type="hidden" name="estado" value="descartado">
+      <button type="submit" class="btn-descartar" onclick="return confirm('¿Está seguro de que desea DESCARTAR este embrión? Esta acción no se puede deshacer.');">
+        <span class="icon">🗑️</span>
+        <span>Descartar Embrión</span>
+      </button>
+    </form>
+
+    <div class="pgt-box" style="margin-top: 25px;">
+      <div class="section-title">
+        <span class="icon">🧬</span>
+        <span>PGT</span>
+      </div>
+
+      <div class="info-row">
+        <span class="info-label">Estado PGT</span>
+        <span class="info-value">{{ embrion.get_pgt_estado_display }}</span>
+      </div>
+
+      {% if puede_modificar %}
+      <form class="pgt-form" method="post" action="{% url 'main:cambiar_pgt_embrion' embrion.id %}" style="margin-top:10px;">
+        {% csrf_token %}
+        <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+          <select name="pgt_estado" class="border rounded-md p-2 text-sm">
+            <option value="no_requerido" {% if embrion.pgt_estado == 'no_requerido' %}selected{% endif %}>No requerido</option>
+            <option value="pendiente" {% if embrion.pgt_estado == 'pendiente' %}selected{% endif %}>Pendiente</option>
+            <option value="aprobado" {% if embrion.pgt_estado == 'aprobado' %}selected{% endif %}>Aprobado</option>
+            <option value="no_aprobado" {% if embrion.pgt_estado == 'no_aprobado' %}selected{% endif %}>No aprobado</option>
+          </select>
+
+          <input type="text" name="pgt_observaciones" placeholder="Observaciones (opcional)"
+                class="border rounded-md p-2 text-sm" style="min-width:280px;"/>
+
+          <button type="submit" class="btn-guardar-seg">💾 Guardar PGT</button>
+        </div>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<style>
+.btn-transferir,
+.btn-descartar {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 25px;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 1em;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.btn-transferir {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  color: white;
+}
+
+.btn-transferir:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(16, 185, 129, 0.4);
+}
+
+.btn-descartar {
+  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+  color: white;
+}
+
+.btn-descartar:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(239, 68, 68, 0.4);
+}
+
+.btn-transferir .icon,
+.btn-descartar .icon {
+  font-size: 1.2em;
+}
+</style>
+
+{% endblock %}

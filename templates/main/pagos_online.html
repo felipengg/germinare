@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+  <h2>💳 Pagos online</h2>
+  <p>Paciente: <strong>{{ paciente.nombre }} {{ paciente.apellido }}</strong></p>
+
+  <hr>
+
+  <h4>Deuda total</h4>
+  {% if deuda_total is not None %}
+    <p class="fs-5">
+      Deuda total pendiente: <strong>${{ deuda_total|floatformat:2 }}</strong>
+    </p>
+  {% else %}
+    <p class="text-muted">No se pudo obtener la deuda total en este momento.</p>
+  {% endif %}
+
+  <hr>
+
+  <h4>Órdenes de pago pendientes</h4>
+
+  {% if pagos_pendientes %}
+    <table class="table table-striped align-middle">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Monto total</th>
+          <th>Estado obra social</th>
+          <th>Estado paciente</th>
+          <th>Obra social</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for pago in pagos_pendientes %}
+          <tr>
+            <td>#{{ pago.id }}</td>
+            <td>${{ pago.monto_total|floatformat:2 }}</td>
+            <td>{{ pago.estado_obra_social }}</td>
+            <td>{{ pago.estado_paciente }}</td>
+            <td>
+              {% if pago.obra_social %}
+                {{ pago.obra_social.sigla }} - {{ pago.obra_social.nombre }}
+              {% else %}
+                -
+              {% endif %}
+            </td>
+            <td class="text-end">
+              <form action="{% url 'main:pagar_orden_paciente' pago.id %}" method="post" style="display:inline;">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-primary btn-sm">
+                  Pagar
+                </button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="text-muted">No tenés órdenes de pago pendientes 🎉</p>
+  {% endif %}
+</div>
+{% endblock %}

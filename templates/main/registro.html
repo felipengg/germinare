@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Registro de Paciente - Clínica de Fertilidad</title>
+  {% load static %}
+  
+  <!-- CSS Global -->
+  <link rel="stylesheet" href="{% static 'css/base.css' %}">
+  <link rel="stylesheet" href="{% static 'css/buttons.css' %}">
+  <link rel="stylesheet" href="{% static 'css/forms.css' %}">
+  <link rel="stylesheet" href="{% static 'css/alerts.css' %}">
+  <link rel="stylesheet" href="{% static 'css/layouts.css' %}">
+
+  <style>
+    .form-control {
+      width: 100%;
+      padding: 10px;
+      border: 2px solid #e0e0e0;
+      border-radius: 5px;
+      font-size: 16px;
+      transition: border-color 0.3s;
+    }
+    
+    .form-control:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+    
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    /* ⚡ FIX DEFINITIVO DEL PROBLEMA DEL SELECT DE OBRA SOCIAL */
+    .cobertura-row select {
+      width: 100% !important;
+      max-width: 100% !important;
+      box-sizing: border-box;
+      padding: 10px;
+      border: 2px solid #e0e0e0;
+      border-radius: 5px;
+      font-size: 16px;
+    }
+    
+    .btn {
+      width: 100%;
+      padding: 12px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      border-radius: 5px;
+      font-size: 18px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+    
+    .btn:hover {
+      transform: translateY(-2px);
+    }
+
+    /* Obra social + nro socio deben ser una sola columna */
+    .cobertura-row {
+      grid-template-columns: 1fr !important;
+    }
+
+    .errorlist {
+      list-style: none;
+      color: #e74c3c;
+      font-size: 14px;
+      margin-top: 5px;
+    }
+
+    .help-text {
+      font-size: 13px;
+      color: #888;
+      margin-top: 3px;
+    }
+
+    @media (max-width: 768px) {
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body class="auth-layout">
+  <div class="auth-container" style="max-width: 800px;">
+
+    <div class="auth-header">
+      <h1>Registro de Paciente</h1>
+      <p class="subtitle">Complete sus datos para crear su cuenta</p>
+    </div>
+
+    {% if messages %}
+      <div class="messages">
+        {% for message in messages %}
+          <div class="alert alert-{{ message.tags }}">
+            {{ message }}
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+
+      {% if form.non_field_errors %}
+        <div class="alert alert-error">
+          {{ form.non_field_errors }}
+        </div>
+      {% endif %}
+
+      <!-- Nombre / Apellido -->
+      <div class="form-row">
+        <div class="form-group">
+          <label for="{{ form.nombre.id_for_label }}">{{ form.nombre.label }}</label>
+          {{ form.nombre }}
+        </div>
+        
+        <div class="form-group">
+          <label for="{{ form.apellido.id_for_label }}">{{ form.apellido.label }}</label>
+          {{ form.apellido }}
+        </div>
+      </div>
+
+      <!-- DNI / Sexo -->
+      <div class="form-row">
+        <div class="form-group">
+          <label for="{{ form.dni.id_for_label }}">{{ form.dni.label }}</label>
+          {{ form.dni }}
+        </div>
+        
+        <div class="form-group">
+          <label for="{{ form.sexo.id_for_label }}">{{ form.sexo.label }}</label>
+          {{ form.sexo }}
+        </div>
+      </div>
+
+      <!-- Fecha nacimiento -->
+      <div class="form-group">
+        <label for="{{ form.fecha_nacimiento.id_for_label }}">{{ form.fecha_nacimiento.label }}</label>
+        {{ form.fecha_nacimiento }}
+      </div>
+
+      <!-- Ocupación -->
+      <div class="form-group">
+        <label for="{{ form.ocupacion.id_for_label }}">{{ form.ocupacion.label }}</label>
+        {{ form.ocupacion }}
+      </div>
+
+      <!-- Teléfono / Email -->
+      <div class="form-row">
+        <div class="form-group">
+          <label for="{{ form.telefono.id_for_label }}">{{ form.telefono.label }}</label>
+          {{ form.telefono }}
+        </div>
+        
+        <div class="form-group">
+          <label for="{{ form.mail.id_for_label }}">{{ form.mail.label }}</label>
+          {{ form.mail }}
+        </div>
+      </div>
+
+      <!-- Cobertura / Nro socio -->
+      <div class="form-row cobertura-row">
+
+        <div class="form-group">
+          <label for="{{ form.cobertura_medica.id_for_label }}">
+            {{ form.cobertura_medica.label }} (Opcional)
+          </label>
+          {{ form.cobertura_medica }}
+        </div>
+        
+        <div class="form-group">
+          <label for="{{ form.nro_socio.id_for_label }}">
+            {{ form.nro_socio.label }} (Opcional)
+          </label>
+          {{ form.nro_socio }}
+        </div>
+
+      </div>
+
+      <!-- Password -->
+      <div class="form-row">
+        <div class="form-group">
+          <label for="{{ form.password.id_for_label }}">{{ form.password.label }}</label>
+          {{ form.password }}
+          <div class="help-text">{{ form.password.help_text }}</div>
+        </div>
+        
+        <div class="form-group">
+          <label for="{{ form.password_confirmacion.id_for_label }}">{{ form.password_confirmacion.label }}</label>
+          {{ form.password_confirmacion }}
+          <div class="help-text">{{ form.password_confirmacion.help_text }}</div>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block">Registrarse</button>
+
+    </form>
+
+    <div class="auth-divider">o</div>
+    
+    <div class="auth-links">
+      <p>¿Ya tenés una cuenta? <a href="{% url 'main:login' %}">Iniciá sesión</a></p>
+      <a href="{% url 'main:index' %}">← Volver al inicio</a>
+    </div>
+
+  </div>
+</body>
+</html>

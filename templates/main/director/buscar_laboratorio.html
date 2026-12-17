@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+
+{% block title %}Datos de Laboratorio{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <h1>Datos de Laboratorio</h1>
+    <p class="subtitle">Visualice y filtre toda la información del laboratorio.</p>
+</div>
+
+<style>
+    .lab-columns {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 25px;
+        margin-top: 25px;
+    }
+
+    .lab-card {
+        background: white;
+        padding: 20px;
+        border-radius: 12px;
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.06);
+    }
+
+    .lab-title {
+        font-size: 1.3rem;
+        font-weight: 700;
+        color: #764ba2;
+        margin-bottom: 15px;
+    }
+
+    .lab-search {
+        margin-bottom: 15px;
+    }
+
+    .lab-search input {
+        width: 100%;
+        padding: 8px 12px;
+        border-radius: 8px;
+        border: 1px solid #ccc;
+    }
+
+    .lab-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 10px;
+    }
+
+    .lab-table th {
+        background: #f0f0ff;
+        padding: 10px;
+        text-align: left;
+        font-weight: 600;
+        color: #555;
+    }
+
+    .lab-table td {
+        padding: 9px;
+        border-bottom: 1px solid #eee;
+    }
+
+    .row-click {
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+    .row-click:hover {
+        background: #f8f9ff;
+    }
+</style>
+
+<div class="lab-columns">
+
+    <!-- 🧬 OVOCITOS -->
+    <div class="lab-card">
+        <div class="lab-title">🧬 Ovocitos</div>
+
+        <form method="get" class="lab-search">
+            <input type="text" name="ovocito" value="{{ q_ovo }}" placeholder="Buscar ovocito por código o DNI...">
+        </form>
+
+        <table class="lab-table">
+            <thead>
+                <tr>
+                    <th>Código</th>
+                    <th>Estado</th>
+                    <th>Punción</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for o in ovocitos %}
+                <tr class="row-click" onclick="window.location.href='{% url 'main:director_detalle_ovocito' o.id %}'">
+                    <td>{{ o.identificador }}</td>
+                    <td>{{ o.get_estado_actual_display }}</td>
+                    <td>{{ o.puncion.id }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="3">Sin resultados.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- 🔬 PUNCIONES -->
+    <div class="lab-card">
+        <div class="lab-title">🔬 Punciones</div>
+
+        <form method="get" class="lab-search">
+            <input type="text" name="puncion" value="{{ q_pun }}"
+                placeholder="Buscar punción por ID, quirófano o DNI...">
+        </form>
+
+        <table class="lab-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Fecha</th>
+                    <th>Quirófano</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for pu in punciones %}
+                <tr class="row-click" onclick="window.location.href='{% url 'main:director_detalle_puncion' pu.id %}'">
+                    <td>{{ pu.id }}</td>
+                    <td>{{ pu.fecha }}</td>
+                    <td>{{ pu.numero_quirofano }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="3">Sin resultados.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- 💊 TRATAMIENTOS -->
+    <div class="lab-card">
+        <div class="lab-title">💊 Tratamientos</div>
+
+        <form method="get" class="lab-search">
+            <input type="text" name="tratamiento" value="{{ q_trat }}" placeholder="Buscar tratamiento por ID o DNI...">
+        </form>
+
+        <table class="lab-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Paciente</th>
+                    <th>Estado</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for t in tratamientos %}
+                <tr class="row-click"
+                    onclick="window.location.href='{% url 'main:detalle_tratamiento' t.id_tratamiento %}'">
+                    <td>{{ t.id_tratamiento }}</td>
+                    <td>{{ t.paciente.get_nombre_completo }}</td>
+                    <td>{{ t.get_estado_display }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="3">Sin resultados.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+{% endblock %}

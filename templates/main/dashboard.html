@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - Germinare{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>Bienvenido/a, {{ paciente.nombre }}</h1>
+  <p class="subtitle">Panel de {{ paciente.get_tipo_persona_display }}</p>
+</div>
+
+<div class="info-card">
+  <h2>Información Personal</h2>
+  <div class="info-grid">
+    <div class="info-item">
+      <div class="info-label">Nombre Completo</div>
+      <div class="info-value">{{ paciente.get_nombre_completo }}</div>
+    </div>
+    
+    <div class="info-item">
+      <div class="info-label">DNI</div>
+      <div class="info-value">{{ paciente.dni }}</div>
+    </div>
+    
+    <div class="info-item">
+      <div class="info-label">Sexo</div>
+      <div class="info-value">{{ paciente.get_sexo_display }}</div>
+    </div>
+    
+    <div class="info-item">
+      <div class="info-label">Edad</div>
+      <div class="info-value">{{ paciente.get_edad }} años</div>
+    </div>
+    
+    <div class="info-item">
+      <div class="info-label">Fecha de Nacimiento</div>
+      <div class="info-value">{{ paciente.fecha_nacimiento|date:"d/m/Y" }}</div>
+    </div>
+    
+    <div class="info-item">
+      <div class="info-label">Ocupación</div>
+      <div class="info-value">{{ paciente.ocupacion|default:"No especificada" }}</div>
+    </div>
+  </div>
+</div>
+
+<div class="info-card">
+  <h2>Datos de Contacto</h2>
+  <div class="info-grid">
+    <div class="info-item">
+      <div class="info-label">Email</div>
+      <div class="info-value">{{ paciente.mail }}</div>
+    </div>
+    
+    <div class="info-item">
+      <div class="info-label">Teléfono</div>
+      <div class="info-value">{{ paciente.telefono }}</div>
+    </div>
+  </div>
+</div>
+
+<div class="info-card">
+  <h2>Cobertura Médica</h2>
+  <div class="info-grid">
+    <div class="info-item">
+      <div class="info-label">Cobertura</div>
+      <div class="info-value">{{ paciente.cobertura_medica|default:"Sin cobertura" }}</div>
+    </div>
+    
+    <div class="info-item">
+      <div class="info-label">Número de Socio</div>
+      <div class="info-value">{{ paciente.nro_socio|default:"N/A" }}</div>
+    </div>
+  </div>
+</div>
+
+<div class="info-card">
+  <h2>Próximos Turnos</h2>
+  <div class="empty-state">
+    <p>No tiene turnos programados.</p>
+    <p style="margin-top: 10px; font-size: 0.9em;">Contacte a la clínica para solicitar un turno.</p>
+  </div>
+</div>
+{% endblock %}

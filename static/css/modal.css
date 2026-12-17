@@ -1,0 +1,256 @@
+/* ================================================
+   SISTEMA DE MODALES REUTILIZABLE
+   ================================================ */
+
+/* Overlay de fondo */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.7);
+  z-index: 1000;
+  animation: fadeIn 0.3s;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Cuando el modal está visible, usar flex */
+.modal-overlay[style*="display: flex"] {
+  display: flex !important;
+}
+
+.modal-overlay[style*="display: block"] {
+  display: flex !important;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Contenido del modal */
+.modal-content {
+  background: white;
+  padding: 0;
+  border-radius: 15px;
+  max-width: 600px;
+  width: 90%;
+  max-height: 80vh;
+  overflow-y: auto;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+  animation: slideIn 0.3s;
+  position: relative;
+}
+
+@keyframes slideIn {
+  from { 
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  to { 
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Encabezado del modal */
+.modal-header {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  padding: 25px 30px;
+  border-radius: 15px 15px 0 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.modal-header h2 {
+  margin: 0;
+  font-size: 1.5em;
+}
+
+/* Botón de cerrar */
+.modal-close {
+  background: rgba(255, 255, 255, 0.2);
+  border: none;
+  color: white;
+  font-size: 24px;
+  cursor: pointer;
+  width: 35px;
+  height: 35px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s;
+}
+
+.modal-close:hover {
+  background: rgba(255, 255, 255, 0.3);
+  transform: rotate(90deg);
+}
+
+/* Cuerpo del modal */
+.modal-body {
+  padding: 30px;
+}
+
+/* ================================================
+   TARJETAS DE TURNO DENTRO DEL MODAL
+   ================================================ */
+
+.modal-turno {
+  background: #f8f9ff;
+  padding: 20px;
+  border-radius: 10px;
+  margin-bottom: 15px;
+  border-left: 4px solid #667eea;
+  transition: all 0.3s;
+}
+
+.modal-turno:last-child {
+  margin-bottom: 0;
+}
+
+.modal-turno:hover {
+  transform: translateX(5px);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+/* Variantes de color */
+.modal-turno.libre {
+  border-left-color: #52c41a;
+  background: #f6ffed;
+}
+
+.modal-turno.ocupado {
+  border-left-color: #f5576c;
+  background: #fff1f0;
+}
+
+/* Header del turno (hora + badge) */
+.modal-turno-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.modal-turno-hora {
+  font-size: 1.3em;
+  font-weight: 700;
+  color: #333;
+}
+
+/* Badge de estado */
+.modal-turno-badge {
+  padding: 6px 15px;
+  border-radius: 20px;
+  font-size: 0.85em;
+  font-weight: 600;
+}
+
+.modal-turno-badge.libre {
+  background: #52c41a;
+  color: white;
+}
+
+.modal-turno-badge.ocupado {
+  background: #f5576c;
+  color: white;
+}
+
+/* Información adicional del turno */
+.modal-turno-info {
+  color: #666;
+  font-size: 0.95em;
+  margin-top: 5px;
+  line-height: 1.6;
+}
+
+.modal-turno-info strong {
+  color: #333;
+}
+
+/* Mensaje cuando no hay turnos */
+.no-turnos {
+  text-align: center;
+  padding: 40px;
+  color: #999;
+}
+
+.no-turnos .icon {
+  font-size: 48px;
+  margin-bottom: 15px;
+}
+
+/* ================================================
+   RESPONSIVE - MOBILE
+   ================================================ */
+
+@media (max-width: 768px) {
+  .modal-content {
+    width: 95%;
+    max-height: 90vh;
+  }
+
+  .modal-header {
+    padding: 20px;
+  }
+
+  .modal-header h2 {
+    font-size: 1.2em;
+  }
+
+  .modal-body {
+    padding: 20px;
+  }
+
+  .modal-turno-hora {
+    font-size: 1.1em;
+  }
+
+  .modal-turno-badge {
+    padding: 4px 10px;
+    font-size: 0.75em;
+  }
+}
+
+@media (max-width: 480px) {
+  .modal-content {
+    width: 98%;
+    border-radius: 10px;
+  }
+
+  .modal-header {
+    padding: 15px;
+    border-radius: 10px 10px 0 0;
+  }
+
+  .modal-header h2 {
+    font-size: 1em;
+  }
+
+  .modal-close {
+    width: 30px;
+    height: 30px;
+    font-size: 20px;
+  }
+
+  .modal-body {
+    padding: 15px;
+  }
+
+  .modal-turno {
+    padding: 15px;
+  }
+
+  .modal-turno-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+}

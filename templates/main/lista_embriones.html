@@ -1,0 +1,353 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Lista de Embriones{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/tratamiento-detalle.css' %}">
+<style>
+  .embriones-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  }
+  
+  .embriones-table thead {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+  }
+  
+  .embriones-table th {
+    padding: 15px;
+    text-align: left;
+    font-weight: 600;
+    font-size: 0.9rem;
+  }
+  
+  .embriones-table td {
+    padding: 12px 15px;
+    border-bottom: 1px solid #f0f0f0;
+  }
+  
+  .embriones-table tbody tr:hover {
+    background-color: #f8f9fa;
+  }
+  
+  .embrion-link {
+    color: var(--primary-color);
+    font-weight: 600;
+    text-decoration: none;
+    font-family: 'Courier New', monospace;
+  }
+  
+  .embrion-link:hover {
+    text-decoration: underline;
+  }
+  
+  .estado-badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-size: 0.85rem;
+    font-weight: 500;
+  }
+  
+  .estado-activo {
+    background-color: #d4edda;
+    color: #155724;
+  }
+  
+  .estado-descartado {
+    background-color: #f8d7da;
+    color: #721c24;
+  }
+  
+  .estado-criopreservado {
+    background-color: #cce5ff;
+    color: #004085;
+  }
+  
+  .estado-transferido {
+    background-color: #fff3cd;
+    color: #856404;
+  }
+  
+  .tecnica-badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    background-color: #e7f3ff;
+    color: #0066cc;
+  }
+  
+  .calidad-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-weight: 600;
+  }
+  
+  .calidad-1 { color: #28a745; }
+  .calidad-2 { color: #5cb85c; }
+  .calidad-3 { color: #ffc107; }
+  .calidad-4 { color: #fd7e14; }
+  .calidad-5 { color: #dc3545; }
+  
+  .helper-text {
+    font-size: 0.85rem;
+    color: #6c757d;
+  }
+  
+  .ovocito-filters {
+    margin: 20px 0;
+  }
+  
+  .filters-form {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+  }
+  
+  .filters-row {
+    display: flex;
+    gap: 15px;
+    width: 100%;
+    flex-wrap: wrap;
+  }
+  
+  .filter-item {
+    flex: 1;
+    min-width: 200px;
+  }
+  
+  .filter-actions {
+    display: flex;
+    align-items: flex-end;
+  }
+  
+  .pagination {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 30px;
+    padding: 20px 0;
+  }
+  
+  .pagination a,
+  .pagination span {
+    padding: 8px 15px;
+    border: 1px solid #ddd;
+    border-radius: var(--radius-sm);
+    text-decoration: none;
+    color: var(--primary-color);
+    transition: all 0.3s ease;
+  }
+  
+  .pagination a:hover {
+    background-color: var(--primary-color);
+    color: white;
+    border-color: var(--primary-color);
+  }
+  
+  .pagination .current {
+    background-color: var(--primary-color);
+    color: white;
+    border-color: var(--primary-color);
+    font-weight: 600;
+  }
+  
+  .no-results {
+    text-align: center;
+    padding: 40px;
+    color: #6c757d;
+  }
+  
+  .no-results-icon {
+    font-size: 3rem;
+    margin-bottom: 15px;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<a href="javascript:history.back()" class="back-link">
+  ← Volver atrás
+</a>
+
+<div class="tratamiento-header-card">
+  <div class="header-top">
+    <div class="header-title">
+      <h1>🧬 Embriones del sistema</h1>
+    </div>
+  </div>
+
+  <div class="ovocito-filters">
+    <form method="get" class="filters-form">
+      <div class="filters-row">
+        <div class="filter-item">
+          <label class="info-label">Buscar</label>
+          <input type="text"
+                 name="q"
+                 value="{{ q }}"
+                 class="form-control"
+                 placeholder="Identificador, paciente o DNI...">
+        </div>
+        
+        <div class="filter-item">
+          <label class="info-label">Estado</label>
+          <select name="estado" class="form-control">
+            <option value="">Todos</option>
+            <option value="activo" {% if estado == "activo" %}selected{% endif %}>
+              Activo
+            </option>
+            <option value="descartado" {% if estado == "descartado" %}selected{% endif %}>
+              Descartado
+            </option>
+            <option value="criopreservado" {% if estado == "criopreservado" %}selected{% endif %}>
+              Criopreservado
+            </option>
+            <option value="transferido" {% if estado == "transferido" %}selected{% endif %}>
+              Transferido
+            </option>
+          </select>
+        </div>
+        
+        <div class="filter-item">
+          <label class="info-label">Técnica</label>
+          <select name="tecnica" class="form-control">
+            <option value="">Todas</option>
+            <option value="FIV" {% if tecnica == "FIV" %}selected{% endif %}>FIV</option>
+            <option value="ICSI" {% if tecnica == "ICSI" %}selected{% endif %}>ICSI</option>
+          </select>
+        </div>
+        
+        <div class="filter-item">
+          <label class="info-label">Calidad</label>
+          <select name="calidad" class="form-control">
+            <option value="">Todas</option>
+            <option value="1" {% if calidad == "1" %}selected{% endif %}>1 - Excelente</option>
+            <option value="2" {% if calidad == "2" %}selected{% endif %}>2 - Buena</option>
+            <option value="3" {% if calidad == "3" %}selected{% endif %}>3 - Regular</option>
+            <option value="4" {% if calidad == "4" %}selected{% endif %}>4 - Mala</option>
+            <option value="5" {% if calidad == "5" %}selected{% endif %}>5 - Muy Mala</option>
+          </select>
+        </div>
+        
+        <div class="filter-actions">
+          <button type="submit" class="btn-registrar-consulta">
+            🔍 Filtrar
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="detail-section">
+  <div class="section-title">
+    <span class="icon">📊</span>
+    <span>Listado de embriones ({{ page_obj.paginator.count }} total)</span>
+  </div>
+
+  {% if page_obj.object_list %}
+  <div class="table-responsive">
+    <table class="embriones-table">
+      <thead>
+        <tr>
+          <th>Identificador</th>
+          <th>Paciente</th>
+          <th>Fecha fecundación</th>
+          <th>Técnica</th>
+          <th>Calidad</th>
+          <th>Estado</th>
+          <th>Semen</th>
+          <th>Operador</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for embrion in page_obj %}
+        <tr>
+          <td>
+            <a href="{% url 'main:detalle_embrion' embrion.id %}" class="embrion-link">
+              {{ embrion.identificador }}
+            </a>
+          </td>
+          <td>
+            <a href="{% url 'main:detalle_tratamiento' embrion.tratamiento.id_tratamiento %}">
+              {{ embrion.paciente.get_nombre_completo }}
+            </a>
+            <br>
+            <span class="helper-text">DNI {{ embrion.paciente.dni }}</span>
+          </td>
+          <td>
+            {{ embrion.fecha_fecundacion|date:"d/m/Y" }}
+          </td>
+          <td>
+            <span class="tecnica-badge">{{ embrion.get_tecnica_display }}</span>
+          </td>
+          <td>
+            <span class="calidad-badge calidad-{{ embrion.calidad }}">
+              {% if embrion.calidad == 1 %}⭐⭐⭐⭐⭐{% endif %}
+              {% if embrion.calidad == 2 %}⭐⭐⭐⭐{% endif %}
+              {% if embrion.calidad == 3 %}⭐⭐⭐{% endif %}
+              {% if embrion.calidad == 4 %}⭐⭐{% endif %}
+              {% if embrion.calidad == 5 %}⭐{% endif %}
+              ({{ embrion.calidad }})
+            </span>
+          </td>
+          <td>
+            <span class="estado-badge estado-{{ embrion.estado }}">
+              {{ embrion.get_estado_display }}
+            </span>
+          </td>
+          <td>
+            {% if embrion.semen_pareja %}
+              <span style="color: #28a745;">✓ Pareja</span>
+            {% else %}
+              <span style="color: #17a2b8;">🏦 Banco</span>
+            {% endif %}
+          </td>
+          <td>
+            {{ embrion.operador.get_nombre_completo }}
+            <br>
+            <span class="helper-text">{{ embrion.created_at|date:"d/m/Y H:i" }}</span>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Paginación -->
+  {% if page_obj.has_other_pages %}
+  <div class="pagination">
+    {% if page_obj.has_previous %}
+      <a href="?page=1{% if q %}&q={{ q }}{% endif %}{% if estado %}&estado={{ estado }}{% endif %}{% if tecnica %}&tecnica={{ tecnica }}{% endif %}{% if calidad %}&calidad={{ calidad }}{% endif %}">Primera</a>
+      <a href="?page={{ page_obj.previous_page_number }}{% if q %}&q={{ q }}{% endif %}{% if estado %}&estado={{ estado }}{% endif %}{% if tecnica %}&tecnica={{ tecnica }}{% endif %}{% if calidad %}&calidad={{ calidad }}{% endif %}">Anterior</a>
+    {% endif %}
+
+    <span class="current">
+      Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}
+    </span>
+
+    {% if page_obj.has_next %}
+      <a href="?page={{ page_obj.next_page_number }}{% if q %}&q={{ q }}{% endif %}{% if estado %}&estado={{ estado }}{% endif %}{% if tecnica %}&tecnica={{ tecnica }}{% endif %}{% if calidad %}&calidad={{ calidad }}{% endif %}">Siguiente</a>
+      <a href="?page={{ page_obj.paginator.num_pages }}{% if q %}&q={{ q }}{% endif %}{% if estado %}&estado={{ estado }}{% endif %}{% if tecnica %}&tecnica={{ tecnica }}{% endif %}{% if calidad %}&calidad={{ calidad }}{% endif %}">Última</a>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  {% else %}
+  <div class="no-results">
+    <div class="no-results-icon">🔍</div>
+    <h3>No se encontraron embriones</h3>
+    <p>Intenta ajustar los filtros de búsqueda</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

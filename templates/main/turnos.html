@@ -1,0 +1,1475 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Mis Turnos - Germinare{% endblock %}
+
+{% block extra_css %}
+<!-- Estilos del sistema de calendario -->
+<link rel="stylesheet" href="{% static 'css/calendar.css' %}">
+<!-- Estilos del sistema de modales -->
+<link rel="stylesheet" href="{% static 'css/modal.css' %}">
+<!-- Estilos específicos de la página de turnos -->
+<link rel="stylesheet" href="{% static 'css/turnos.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>{% if es_medico %}Mis Turnos - Médico{% else %}Mis Turnos{% endif %}</h1>
+  <p class="subtitle">{% if es_medico %}Gestión de agenda médica{% else %}Gestión de citas y turnos médicos{% endif %}</p>
+</div>
+
+{% if es_medico %}
+  <!-- Vista para MÉDICOS -->
+  <div class="info-section">
+    <h3>Mi Agenda de Turnos</h3>
+    <p style="color: #666; margin-bottom: 20px;">
+      Vista de calendario con tus turnos disponibles y ocupados.
+    </p>
+    <button id="cargarTurnosBtn" class="btn" style="display: inline-block; padding: 12px 30px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; text-decoration: none; border-radius: 25px; font-weight: 600; border: none; cursor: pointer;">
+      📅 Cargar Mi Calendario
+    </button>
+    <a href="{% url 'main:crear-grilla-turnos' persona_id %}"
+      class="btn"
+      style="display:inline-block; margin-left:12px; padding:12px 30px; background:linear-gradient(135deg,#52c41a 0%,#389e0d 100%); color:#fff; text-decoration:none; border-radius:25px; font-weight:600;">
+      ➕ Agregar turnos
+    </a>
+  </div>
+
+  <!-- Estadísticas -->
+  <div id="estadisticas" style="display: none; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 30px;">
+    <div style="background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); text-align: center;">
+      <div style="font-size: 36px; font-weight: bold; color: #667eea;" id="totalTurnos">0</div>
+      <div style="color: #666; margin-top: 5px;">Total de Turnos</div>
+    </div>
+    <div style="background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); text-align: center;">
+      <div style="font-size: 36px; font-weight: bold; color: #52c41a;" id="turnosLibres">0</div>
+      <div style="color: #666; margin-top: 5px;">Turnos Disponibles</div>
+    </div>
+    <div style="background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); text-align: center;">
+      <div style="font-size: 36px; font-weight: bold; color: #f5576c;" id="turnosOcupados">0</div>
+      <div style="color: #666; margin-top: 5px;">Turnos Ocupados</div>
+    </div>
+  </div>
+
+  <!-- Calendario -->
+  <div id="calendarioContainer" style="display: none;">
+    <div class="calendar-container">
+      <div class="calendar-header">
+        <h3 id="mesActual">Mes</h3>
+        <div class="calendar-nav">
+          <button id="prevMonth">◀ Anterior</button>
+          <button id="todayBtn">Hoy</button>
+          <button id="nextMonth">Siguiente ▶</button>
+        </div>
+      </div>
+      
+      <div class="calendar-weekdays">
+        <div class="calendar-weekday">Dom</div>
+        <div class="calendar-weekday">Lun</div>
+        <div class="calendar-weekday">Mar</div>
+        <div class="calendar-weekday">Mié</div>
+        <div class="calendar-weekday">Jue</div>
+        <div class="calendar-weekday">Vie</div>
+        <div class="calendar-weekday">Sáb</div>
+      </div>
+      
+      <div id="calendarDays" class="calendar-days"></div>
+      
+      <div class="calendar-legend">
+        <div class="legend-item">
+          <div class="legend-color libre"></div>
+          <span>Turno Disponible</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-color ocupado"></div>
+          <span>Turno Ocupado</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="loadingMedico" style="display: none; text-align: center; padding: 40px;">
+    <div style="color: #667eea; font-size: 1.2em;">⏳ Cargando turnos...</div>
+  </div>
+
+  <div id="errorMedico" style="display: none; background: #fff2f0; border: 1px solid #ffccc7; padding: 20px; border-radius: 8px; color: #cf1322; margin-top: 20px;">
+    <strong>Error:</strong> <span id="errorMensajeMedico"></span>
+  </div>
+
+  <!-- Modal para detalles del día -->
+  <div id="modalDia" class="modal-overlay">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="modalTitulo">Turnos del Día</h2>
+        <button class="modal-close" id="modalClose">×</button>
+      </div>
+      <div class="modal-body" id="modalBody">
+        <!-- Los turnos se cargarán dinámicamente aquí -->
+      </div>
+    </div>
+  </div>
+
+{% else %}
+  <!-- Vista para PACIENTES -->
+  <div class="info-section">
+    <h3>Solicitar Turno</h3>
+    <p style="color: #666; margin-bottom: 20px;">
+      Elige cómo deseas solicitar tu turno médico:
+    </p>
+  </div>
+
+  <!-- Opciones de solicitud de turno -->
+  <div class="actions-container">
+    <div class="action-card" id="opcionPorMedico">
+      <span class="icon">�‍⚕️</span>
+      <h2>Por Médico</h2>
+      <p>Elige un médico específico y selecciona entre sus turnos disponibles.</p>
+      <button class="btn" id="btnPorMedico">Seleccionar Médico</button>
+    </div>
+    
+    <div class="action-card secondary" id="opcionPorHorario">
+      <span class="icon">🕐</span>
+      <h2>Por Horario</h2>
+      <p>Selecciona el horario que te convenga y el sistema te asignará un médico disponible.</p>
+      <button class="btn" id="btnPorHorario">Ver Horarios</button>
+    </div>
+  </div>
+
+  <!-- Sección: Seleccionar Médico -->
+  <div id="seccionMedico" style="display: none;">
+    <div class="info-section">
+      <h3>Selecciona un Médico</h3>
+      <button id="btnVolverOpciones" style="padding: 8px 15px; background: #999; color: white; border: none; border-radius: 5px; cursor: pointer; margin-bottom: 15px;">
+        ◀ Volver
+      </button>
+      <div id="listaMedicos" style="display: grid; gap: 15px; margin-top: 20px;">
+        <!-- Los médicos se cargarán aquí dinámicamente -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Sección: Turnos del Médico Seleccionado -->
+  <div id="seccionTurnosMedico" style="display: none;">
+    <div class="info-section">
+      <h3 id="tituloTurnosMedico">Turnos Disponibles</h3>
+      <button id="btnVolverMedicos" style="padding: 8px 15px; background: #999; color: white; border: none; border-radius: 5px; cursor: pointer; margin-bottom: 15px;">
+        ◀ Volver a Médicos
+      </button>
+      
+      <!-- Calendario para pacientes -->
+      <div id="calendarioMedicoSeleccionado" style="display: none; margin-top: 20px;">
+        <div class="calendar-container">
+          <div class="calendar-header">
+            <h3 id="mesActualPaciente">Mes</h3>
+            <div class="calendar-nav">
+              <button id="prevMonthPaciente">◀ Anterior</button>
+              <button id="todayBtnPaciente">Hoy</button>
+              <button id="nextMonthPaciente">Siguiente ▶</button>
+            </div>
+          </div>
+          
+          <div class="calendar-weekdays">
+            <div class="calendar-weekday">Dom</div>
+            <div class="calendar-weekday">Lun</div>
+            <div class="calendar-weekday">Mar</div>
+            <div class="calendar-weekday">Mié</div>
+            <div class="calendar-weekday">Jue</div>
+            <div class="calendar-weekday">Vie</div>
+            <div class="calendar-weekday">Sáb</div>
+          </div>
+          
+          <div id="calendarDaysPaciente" class="calendar-days"></div>
+          
+          <div class="calendar-legend">
+            <div class="legend-item">
+              <div class="legend-color libre"></div>
+              <span>Turno Disponible</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div id="noTurnosMedico" style="display: none; text-align: center; padding: 40px; color: #999;">
+        Este médico no tiene turnos disponibles en este momento
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal para seleccionar turno del día (Pacientes) -->
+  <div id="modalDiaPaciente" class="modal-overlay">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="modalTituloPaciente">Turnos del Día</h2>
+        <button class="modal-close" id="modalClosePaciente">×</button>
+      </div>
+      <div class="modal-body" id="modalBodyPaciente">
+        <!-- Los turnos se cargarán dinámicamente aquí -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Sección: Seleccionar Horario en Calendario -->
+  <div id="seccionTodosHorarios" style="display: none;">
+    <div class="info-section">
+      <h3>Selecciona un Horario</h3>
+      <button id="btnVolverOpcionesHorario" style="padding: 8px 15px; background: #999; color: white; border: none; border-radius: 5px; cursor: pointer; margin-bottom: 15px;">
+        ◀ Volver
+      </button>
+      
+      <p style="color: #666; margin-bottom: 20px;">
+        📅 Selecciona un día y horario. El sistema buscará automáticamente un médico disponible.
+      </p>
+      
+      <!-- Calendario para seleccionar horario -->
+      <div id="calendarioHorarios" style="margin-top: 20px;">
+        <div class="calendar-container">
+          <div class="calendar-header">
+            <h3 id="mesActualHorarios">Mes</h3>
+            <div class="calendar-nav">
+              <button id="prevMonthHorarios">◀ Anterior</button>
+              <button id="todayBtnHorarios">Hoy</button>
+              <button id="nextMonthHorarios">Siguiente ▶</button>
+            </div>
+          </div>
+          
+          <div class="calendar-weekdays">
+            <div class="calendar-weekday">Dom</div>
+            <div class="calendar-weekday">Lun</div>
+            <div class="calendar-weekday">Mar</div>
+            <div class="calendar-weekday">Mié</div>
+            <div class="calendar-weekday">Jue</div>
+            <div class="calendar-weekday">Vie</div>
+            <div class="calendar-weekday">Sáb</div>
+          </div>
+          
+          <div id="calendarDaysHorarios" class="calendar-days"></div>
+          
+          <div style="background: #f8f9ff; padding: 15px; border-radius: 8px; margin-top: 15px;">
+            <p style="margin: 0; color: #666; font-size: 0.95em;">
+              🕐 <strong>Horario de atención:</strong> Lunes a Viernes de 9:00 a 18:00 hs
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal para seleccionar hora específica -->
+  <div id="modalSeleccionHora" class="modal-overlay">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="modalTituloHora">Selecciona un Horario</h2>
+        <button class="modal-close" id="modalCloseHora">×</button>
+      </div>
+      <div class="modal-body" id="modalBodyHora">
+        <!-- Los horarios se cargarán dinámicamente aquí -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading y Error -->
+  <div id="loadingPaciente" style="display: none; text-align: center; padding: 40px;">
+    <div style="color: #667eea; font-size: 1.2em;">⏳ Cargando...</div>
+  </div>
+
+  <div id="errorPaciente" style="display: none; background: #fff2f0; border: 1px solid #ffccc7; padding: 20px; border-radius: 8px; color: #cf1322; margin-top: 20px;">
+    <strong>Error:</strong> <span id="errorMensajePaciente"></span>
+  </div>
+
+  <!-- Sección: Mis Próximos Turnos -->
+  <div class="info-section" style="margin-top: 30px;">
+    <h3>Mis Próximos Turnos</h3>
+    <p style="color: #666; margin-bottom: 20px;">
+      📅 Calendario con todos tus turnos reservados
+    </p>
+    
+    <!-- Calendario de turnos del paciente -->
+    <div id="calendarioTurnosPaciente">
+      <div class="calendar-container">
+        <div class="calendar-header">
+          <h3 id="mesActualMisTurnos">Mes</h3>
+          <div class="calendar-nav">
+            <button id="prevMonthMisTurnos">◀ Anterior</button>
+            <button id="todayBtnMisTurnos">Hoy</button>
+            <button id="nextMonthMisTurnos">Siguiente ▶</button>
+          </div>
+        </div>
+        
+        <div class="calendar-weekdays">
+          <div class="calendar-weekday">Dom</div>
+          <div class="calendar-weekday">Lun</div>
+          <div class="calendar-weekday">Mar</div>
+          <div class="calendar-weekday">Mié</div>
+          <div class="calendar-weekday">Jue</div>
+          <div class="calendar-weekday">Vie</div>
+          <div class="calendar-weekday">Sáb</div>
+        </div>
+        
+        <div id="calendarDaysMisTurnos" class="calendar-days"></div>
+        
+        <div class="calendar-legend">
+          <div class="legend-item">
+            <div class="legend-color ocupado"></div>
+            <span>Turno Reservado</span>
+          </div>
+        </div>
+      </div>
+      
+      <div id="noTurnosPaciente" style="display: none; text-align: center; padding: 40px; background: white; border-radius: 10px; margin-top: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">
+        <div style="font-size: 64px; margin-bottom: 20px;">📅</div>
+        <h3 style="color: #666; margin-bottom: 10px;">No tienes turnos reservados</h3>
+        <p style="color: #999;">Solicita un turno usando las opciones de arriba</p>
+      </div>
+      
+      <div id="loadingMisTurnos" style="display: none; text-align: center; padding: 40px;">
+        <div style="color: #667eea; font-size: 1.2em;">⏳ Cargando tus turnos...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal para ver detalles de turnos reservados -->
+  <div id="modalMisTurnos" class="modal-overlay">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="modalTituloMisTurnos">Mis Turnos del Día</h2>
+        <button class="modal-close" id="modalCloseMisTurnos">×</button>
+      </div>
+      <div class="modal-body" id="modalBodyMisTurnos">
+        <!-- Los turnos se cargarán dinámicamente aquí -->
+      </div>
+    </div>
+  </div>
+{% endif %}
+
+<script>
+{% if es_medico %}
+// Funcionalidad para MÉDICOS - Vista de Calendario
+document.addEventListener('DOMContentLoaded', function() {
+  const cargarBtn = document.getElementById('cargarTurnosBtn');
+  const estadisticas = document.getElementById('estadisticas');
+  const calendarioContainer = document.getElementById('calendarioContainer');
+  const loadingMedico = document.getElementById('loadingMedico');
+  const errorMedico = document.getElementById('errorMedico');
+  
+  const mesActual = document.getElementById('mesActual');
+  const calendarDays = document.getElementById('calendarDays');
+  const prevMonth = document.getElementById('prevMonth');
+  const nextMonth = document.getElementById('nextMonth');
+  const todayBtn = document.getElementById('todayBtn');
+
+  const modalDia = document.getElementById('modalDia');
+  const modalClose = document.getElementById('modalClose');
+  const modalTitulo = document.getElementById('modalTitulo');
+  const modalBody = document.getElementById('modalBody');
+
+  let turnosData = [];
+  let currentDate = new Date();
+
+  // Cerrar modal
+  modalClose.addEventListener('click', function() {
+    modalDia.style.display = 'none';
+  });
+
+  // Cerrar modal al hacer click fuera
+  modalDia.addEventListener('click', function(e) {
+    if (e.target === modalDia) {
+      modalDia.style.display = 'none';
+    }
+  });
+
+  // Cerrar modal con ESC
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape' && modalDia.style.display === 'block') {
+      modalDia.style.display = 'none';
+    }
+  });
+
+  // Cargar turnos del médico
+  cargarBtn.addEventListener('click', async function() {
+    loadingMedico.style.display = 'block';
+    errorMedico.style.display = 'none';
+    cargarBtn.disabled = true;
+
+    try {
+      const response = await fetch('/api/turnos/medico/');
+      const data = await response.json();
+
+      if (data.success) {
+        turnosData = data.data;
+        
+        // Actualizar estadísticas
+        document.getElementById('totalTurnos').textContent = data.data.length;
+        document.getElementById('turnosLibres').textContent = data.total_libres;
+        document.getElementById('turnosOcupados').textContent = data.total_ocupados;
+
+        // Mostrar secciones
+        estadisticas.style.display = 'grid';
+        calendarioContainer.style.display = 'block';
+
+        // Renderizar calendario
+        renderCalendar();
+
+        cargarBtn.textContent = '🔄 Actualizar Calendario';
+      } else {
+        errorMedico.style.display = 'block';
+        document.getElementById('errorMensajeMedico').textContent = data.error || 'Error al cargar los turnos';
+      }
+    } catch (error) {
+      errorMedico.style.display = 'block';
+      document.getElementById('errorMensajeMedico').textContent = 'Error de conexión: ' + error.message;
+    } finally {
+      loadingMedico.style.display = 'none';
+      cargarBtn.disabled = false;
+    }
+  });
+
+  // Navegación del calendario
+  prevMonth.addEventListener('click', function() {
+    currentDate.setMonth(currentDate.getMonth() - 1);
+    renderCalendar();
+  });
+
+  nextMonth.addEventListener('click', function() {
+    currentDate.setMonth(currentDate.getMonth() + 1);
+    renderCalendar();
+  });
+
+  todayBtn.addEventListener('click', function() {
+    currentDate = new Date();
+    renderCalendar();
+  });
+
+  function renderCalendar() {
+    const year = currentDate.getFullYear();
+    const month = currentDate.getMonth();
+    
+    // Actualizar título del mes
+    const monthNames = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
+                       'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+    mesActual.textContent = `${monthNames[month]} ${year}`;
+
+    // Primer día del mes
+    const firstDay = new Date(year, month, 1);
+    const lastDay = new Date(year, month + 1, 0);
+    
+    // Día de la semana del primer día (0 = Domingo)
+    const startingDayOfWeek = firstDay.getDay();
+    
+    // Días del mes anterior para rellenar
+    const prevMonthLastDay = new Date(year, month, 0).getDate();
+    
+    // Limpiar calendario
+    calendarDays.innerHTML = '';
+    
+    // Días del mes anterior
+    for (let i = startingDayOfWeek - 1; i >= 0; i--) {
+      const day = prevMonthLastDay - i;
+      const dayDiv = createDayDiv(day, true, new Date(year, month - 1, day));
+      calendarDays.appendChild(dayDiv);
+    }
+    
+    // Días del mes actual
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    
+    for (let day = 1; day <= lastDay.getDate(); day++) {
+      const date = new Date(year, month, day);
+      const isToday = date.getTime() === today.getTime();
+      const dayDiv = createDayDiv(day, false, date, isToday);
+      calendarDays.appendChild(dayDiv);
+    }
+    
+    // Días del siguiente mes para completar la cuadrícula
+    const totalCells = calendarDays.children.length;
+    const remainingCells = 35 - totalCells; // 5 semanas * 7 días
+    
+    for (let day = 1; day <= remainingCells; day++) {
+      const dayDiv = createDayDiv(day, true, new Date(year, month + 1, day));
+      calendarDays.appendChild(dayDiv);
+    }
+  }
+
+  function createDayDiv(dayNumber, isOtherMonth, date, isToday = false) {
+    const dayDiv = document.createElement('div');
+    dayDiv.className = 'calendar-day';
+    
+    if (isOtherMonth) {
+      dayDiv.classList.add('other-month');
+    }
+    
+    if (isToday) {
+      dayDiv.classList.add('today');
+    }
+    
+    // Número del día
+    const dayNumberDiv = document.createElement('div');
+    dayNumberDiv.className = 'calendar-day-number';
+    dayNumberDiv.textContent = dayNumber;
+    dayDiv.appendChild(dayNumberDiv);
+    
+    // Obtener turnos para este día
+    if (!isOtherMonth) {
+      const turnosDelDia = getTurnosForDate(date);
+      
+      if (turnosDelDia.length > 0) {
+        dayDiv.classList.add('has-turnos');
+        
+        // Mostrar resumen de turnos (máximo 3)
+        const maxShow = 3;
+        turnosDelDia.slice(0, maxShow).forEach(turno => {
+          const turnoDiv = document.createElement('div');
+          turnoDiv.className = 'turno-item';
+          
+          const fecha = new Date(new Date(turno.fecha_hora).getTime() + 3 * 60 * 60 * 1000);
+          const hora = fecha.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
+          
+          if (turno.id_paciente === null) {
+            turnoDiv.classList.add('turno-libre');
+            turnoDiv.innerHTML = `<div class="turno-hora">🕐 ${hora}</div>`;
+          } else {
+            turnoDiv.classList.add('turno-ocupado');
+            turnoDiv.innerHTML = `<div class="turno-hora">🕐 ${hora}</div>`;
+          }
+          
+          dayDiv.appendChild(turnoDiv);
+        });
+        
+        // Mostrar contador si hay más turnos
+        if (turnosDelDia.length > maxShow) {
+          const moreDiv = document.createElement('div');
+          moreDiv.style.cssText = 'text-align: center; font-size: 0.75em; color: #667eea; font-weight: 600; margin-top: 5px;';
+          moreDiv.textContent = `+${turnosDelDia.length - maxShow} más`;
+          dayDiv.appendChild(moreDiv);
+        }
+        
+        // Evento click para abrir modal
+        dayDiv.addEventListener('click', function() {
+          mostrarDetallesDia(date, turnosDelDia);
+        });
+      }
+    }
+    
+    return dayDiv;
+  }
+
+  function mostrarDetallesDia(date, turnos) {
+    // Formatear fecha
+    const opciones = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+    const fechaFormateada = date.toLocaleDateString('es-AR', opciones);
+    
+    modalTitulo.innerHTML = `📅 ${fechaFormateada.charAt(0).toUpperCase() + fechaFormateada.slice(1)}`;
+    
+    // Ordenar turnos por hora
+    turnos.sort((a, b) => new Date(a.fecha_hora) - new Date(b.fecha_hora));
+    
+    let html = '';
+    
+    if (turnos.length === 0) {
+      html = `
+        <div class="no-turnos">
+          <div class="icon">📭</div>
+          <p>No hay turnos programados para este día</p>
+        </div>
+      `;
+    } else {
+      // Separar turnos libres y ocupados
+      const turnosLibres = turnos.filter(t => t.id_paciente === null);
+      const turnosOcupados = turnos.filter(t => t.id_paciente !== null);
+      
+      if (turnosLibres.length > 0) {
+        html += `<h3 style="color: #52c41a; margin-bottom: 15px;">✅ Turnos Disponibles (${turnosLibres.length})</h3>`;
+        turnosLibres.forEach(turno => {
+          const fecha = new Date(new Date(turno.fecha_hora).getTime() + 3 * 60 * 60 * 1000);
+          const hora = fecha.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
+          
+          html += `
+            <div class="modal-turno libre">
+              <div class="modal-turno-header">
+                <div class="modal-turno-hora">🕐 ${hora}</div>
+                <div class="modal-turno-badge libre">DISPONIBLE</div>
+              </div>
+              <div class="modal-turno-info">
+                Este turno está libre y disponible para ser reservado por un paciente.
+              </div>
+            </div>
+          `;
+        });
+      }
+      
+      if (turnosOcupados.length > 0) {
+        if (turnosLibres.length > 0) {
+          html += `<div style="height: 20px;"></div>`;
+        }
+        html += `<h3 style="color: #f5576c; margin-bottom: 15px;">🔴 Turnos Ocupados (${turnosOcupados.length})</h3>`;
+        turnosOcupados.forEach(turno => {
+          const fecha = new Date(new Date(turno.fecha_hora).getTime() + 3 * 60 * 60 * 1000);
+          const hora = fecha.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
+          
+          html += `
+            <div class="modal-turno ocupado">
+              <div class="modal-turno-header">
+                <div class="modal-turno-hora">🕐 ${hora}</div>
+                <div class="modal-turno-badge ocupado">OCUPADO</div>
+              </div>
+              <div class="modal-turno-info">
+                <strong>👤 Paciente:</strong> ID #${turno.id_paciente}
+              </div>
+            </div>
+          `;
+        });
+      }
+    }
+    
+    modalBody.innerHTML = html;
+    modalDia.style.display = 'block';
+  }
+
+  function getTurnosForDate(date) {
+    return turnosData.filter(turno => {
+      const turnoDate = new Date(turno.fecha_hora);
+      return turnoDate.getFullYear() === date.getFullYear() &&
+             turnoDate.getMonth() === date.getMonth() &&
+             turnoDate.getDate() === date.getDate();
+    });
+  }
+});
+{% else %}
+// Funcionalidad para PACIENTES - Solicitar Turnos
+document.addEventListener('DOMContentLoaded', function() {
+  // Elementos principales
+  const btnPorMedico = document.getElementById('btnPorMedico');
+  const btnPorHorario = document.getElementById('btnPorHorario');
+  
+  const seccionMedico = document.getElementById('seccionMedico');
+  const seccionTurnosMedico = document.getElementById('seccionTurnosMedico');
+  const seccionTodosHorarios = document.getElementById('seccionTodosHorarios');
+  
+  const loadingPaciente = document.getElementById('loadingPaciente');
+  const errorPaciente = document.getElementById('errorPaciente');
+  const errorMensajePaciente = document.getElementById('errorMensajePaciente');
+  
+  const btnVolverOpciones = document.getElementById('btnVolverOpciones');
+  const btnVolverMedicos = document.getElementById('btnVolverMedicos');
+  const btnVolverOpcionesHorario = document.getElementById('btnVolverOpcionesHorario');
+  
+  let medicoSeleccionado = null;
+
+  // Mostrar sección de médicos
+  btnPorMedico.addEventListener('click', async function() {
+    ocultarTodasSecciones();
+    mostrarLoading();
+    
+    try {
+      const response = await fetch('/api/medicos/');
+      const data = await response.json();
+      
+      if (data.success) {
+        renderizarMedicos(data.medicos);
+        seccionMedico.style.display = 'block';
+      } else {
+        mostrarError(data.error);
+      }
+    } catch (error) {
+      mostrarError('Error al cargar los médicos: ' + error.message);
+    } finally {
+      ocultarLoading();
+    }
+  });
+
+  // Mostrar calendario de horarios disponibles
+  btnPorHorario.addEventListener('click', function() {
+    ocultarTodasSecciones();
+    seccionTodosHorarios.style.display = 'block';
+    currentDateHorarios = new Date();
+    renderizarCalendarioHorarios();
+  });
+
+  // Variables para el calendario de horarios
+  let currentDateHorarios = new Date();
+  const mesActualHorarios = document.getElementById('mesActualHorarios');
+  const calendarDaysHorarios = document.getElementById('calendarDaysHorarios');
+  const prevMonthHorarios = document.getElementById('prevMonthHorarios');
+  const nextMonthHorarios = document.getElementById('nextMonthHorarios');
+  const todayBtnHorarios = document.getElementById('todayBtnHorarios');
+  
+  const modalSeleccionHora = document.getElementById('modalSeleccionHora');
+  const modalCloseHora = document.getElementById('modalCloseHora');
+  const modalTituloHora = document.getElementById('modalTituloHora');
+  const modalBodyHora = document.getElementById('modalBodyHora');
+
+  // Navegación del calendario de horarios
+  prevMonthHorarios.addEventListener('click', function() {
+    currentDateHorarios.setMonth(currentDateHorarios.getMonth() - 1);
+    renderizarCalendarioHorarios();
+  });
+
+  nextMonthHorarios.addEventListener('click', function() {
+    currentDateHorarios.setMonth(currentDateHorarios.getMonth() + 1);
+    renderizarCalendarioHorarios();
+  });
+
+  todayBtnHorarios.addEventListener('click', function() {
+    currentDateHorarios = new Date();
+    renderizarCalendarioHorarios();
+  });
+
+  modalCloseHora.addEventListener('click', function() {
+    modalSeleccionHora.style.display = 'none';
+  });
+
+  modalSeleccionHora.addEventListener('click', function(e) {
+    if (e.target === modalSeleccionHora) {
+      modalSeleccionHora.style.display = 'none';
+    }
+  });
+
+  // Renderizar calendario de horarios
+  function renderizarCalendarioHorarios() {
+    const year = currentDateHorarios.getFullYear();
+    const month = currentDateHorarios.getMonth();
+    
+    const monthNames = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
+                       'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+    mesActualHorarios.textContent = `${monthNames[month]} ${year}`;
+
+    const firstDay = new Date(year, month, 1);
+    const lastDay = new Date(year, month + 1, 0);
+    const startingDayOfWeek = firstDay.getDay();
+    const prevMonthLastDay = new Date(year, month, 0).getDate();
+    
+    calendarDaysHorarios.innerHTML = '';
+    
+    // Días del mes anterior
+    for (let i = startingDayOfWeek - 1; i >= 0; i--) {
+      const day = prevMonthLastDay - i;
+      const dayDiv = createDayDivHorarios(day, true, new Date(year, month - 1, day));
+      calendarDaysHorarios.appendChild(dayDiv);
+    }
+    
+    // Días del mes actual
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    
+    for (let day = 1; day <= lastDay.getDate(); day++) {
+      const date = new Date(year, month, day);
+      const isToday = date.getTime() === today.getTime();
+      const dayDiv = createDayDivHorarios(day, false, date, isToday);
+      calendarDaysHorarios.appendChild(dayDiv);
+    }
+    
+    // Días del siguiente mes
+    const totalCells = calendarDaysHorarios.children.length;
+    const remainingCells = 35 - totalCells;
+    
+    for (let day = 1; day <= remainingCells; day++) {
+      const dayDiv = createDayDivHorarios(day, true, new Date(year, month + 1, day));
+      calendarDaysHorarios.appendChild(dayDiv);
+    }
+  }
+
+  function createDayDivHorarios(dayNumber, isOtherMonth, date, isToday = false) {
+    const dayDiv = document.createElement('div');
+    dayDiv.className = 'calendar-day';
+    
+    if (isOtherMonth) {
+      dayDiv.classList.add('other-month');
+    }
+    
+    if (isToday) {
+      dayDiv.classList.add('today');
+    }
+    
+    // Número del día
+    const dayNumberDiv = document.createElement('div');
+    dayNumberDiv.className = 'calendar-day-number';
+    dayNumberDiv.textContent = dayNumber;
+    dayDiv.appendChild(dayNumberDiv);
+    
+    // Verificar si es día laborable (lunes a viernes) y no es del pasado
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const dayOfWeek = date.getDay(); // 0 = domingo, 6 = sábado
+    const isWeekday = dayOfWeek >= 1 && dayOfWeek <= 5;
+    const isFuture = date >= today;
+    
+    if (!isOtherMonth && isWeekday && isFuture) {
+      // Día disponible para reservar
+      const disponibleDiv = document.createElement('div');
+      disponibleDiv.style.cssText = 'font-size: 0.85em; color: #52c41a; font-weight: 600; margin-top: 5px;';
+      disponibleDiv.textContent = 'Disponible';
+      dayDiv.appendChild(disponibleDiv);
+      
+      dayDiv.style.cursor = 'pointer';
+      dayDiv.addEventListener('click', function() {
+        mostrarHorariosDisponibles(date);
+      });
+    } else if (!isOtherMonth && !isWeekday) {
+      // Fin de semana
+      const noDisponibleDiv = document.createElement('div');
+      noDisponibleDiv.style.cssText = 'font-size: 0.75em; color: #999; margin-top: 5px;';
+      noDisponibleDiv.textContent = 'Cerrado';
+      dayDiv.appendChild(noDisponibleDiv);
+      dayDiv.style.opacity = '0.5';
+    }
+    
+    return dayDiv;
+  }
+
+  // Mostrar horarios disponibles para un día
+  function mostrarHorariosDisponibles(date) {
+    const fechaStr = date.toLocaleDateString('es-AR', { 
+      weekday: 'long', 
+      year: 'numeric', 
+      month: 'long', 
+      day: 'numeric' 
+    });
+    
+    modalTituloHora.textContent = `Horarios Disponibles - ${fechaStr}`;
+    
+    // Generar horarios de 9:00 a 18:00 (cada hora)
+    const horarios = [];
+    for (let hora = 9; hora < 18; hora++) {
+      horarios.push(`${hora.toString().padStart(2, '0')}:00`);
+    }
+    
+    let html = '<div style="display: grid; gap: 12px;">';
+    
+    horarios.forEach(hora => {
+      html += `
+        <div style="background: linear-gradient(135deg, #f6ffed 0%, #e6f7e6 100%); padding: 18px; border-radius: 10px; border-left: 4px solid #52c41a; display: flex; justify-content: space-between; align-items: center; transition: all 0.3s; box-shadow: 0 2px 4px rgba(0,0,0,0.05);"
+             onmouseover="this.style.transform='translateX(5px)'; this.style.boxShadow='0 4px 8px rgba(0,0,0,0.1)'"
+             onmouseout="this.style.transform='translateX(0)'; this.style.boxShadow='0 2px 4px rgba(0,0,0,0.05)'">
+          <div>
+            <div style="font-weight: 700; color: #333; font-size: 1.2em;">
+              🕐 ${hora}
+            </div>
+            <div style="color: #666; font-size: 0.9em; margin-top: 3px;">
+              El sistema buscará un médico disponible
+            </div>
+          </div>
+          <button class="btn-seleccionar-hora" data-fecha="${date.toISOString().split('T')[0]}" data-hora="${hora}"
+                  style="padding: 12px 25px; background: linear-gradient(135deg, #52c41a 0%, #389e0d 100%); color: white; border: none; border-radius: 20px; font-weight: 600; cursor: pointer; font-size: 1em; transition: all 0.3s;"
+                  onmouseover="this.style.transform='scale(1.05)'"
+                  onmouseout="this.style.transform='scale(1)'">
+            Seleccionar
+          </button>
+        </div>
+      `;
+    });
+    
+    html += '</div>';
+    modalBodyHora.innerHTML = html;
+    
+    // Agregar eventos a los botones
+    document.querySelectorAll('.btn-seleccionar-hora').forEach(btn => {
+      btn.addEventListener('click', async function() {
+        const fecha = this.dataset.fecha;
+        const hora = this.dataset.hora;
+        modalSeleccionHora.style.display = 'none';
+        await reservarPorHorario(fecha, hora);
+      });
+    });
+    
+    modalSeleccionHora.style.display = 'flex';
+  }
+
+  // Reservar turno buscando automáticamente un médico
+  async function reservarPorHorario(fecha, hora) {
+    if (!confirm(`¿Desea reservar un turno para el ${new Date(fecha).toLocaleDateString('es-AR')} a las ${hora}?\n\nEl sistema buscará automáticamente un médico disponible.`)) {
+      return;
+    }
+
+    mostrarLoading();
+
+    try {
+      const response = await fetch('/api/turnos/reservar-por-horario/', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRFToken': getCookie('csrftoken')
+        },
+        body: JSON.stringify({
+          fecha: fecha,
+          hora: hora
+        })
+      });
+
+      const data = await response.json();
+
+      if (data.success) {
+        alert(`¡Turno reservado exitosamente!\n\nMédico asignado: ${data.turno.medico.nombre}\nFecha y hora: ${new Date(data.turno.fecha_hora).toLocaleString('es-AR')}`);
+        ocultarTodasSecciones();
+      } else {
+        mostrarError(data.error || 'No se encontró ningún médico disponible en ese horario');
+      }
+    } catch (error) {
+      mostrarError('Error de conexión: ' + error.message);
+    } finally {
+      ocultarLoading();
+    }
+  }
+
+  // Botones de navegación
+  btnVolverOpciones.addEventListener('click', function() {
+    ocultarTodasSecciones();
+  });
+
+  btnVolverMedicos.addEventListener('click', function() {
+    seccionTurnosMedico.style.display = 'none';
+    seccionMedico.style.display = 'block';
+  });
+
+  btnVolverOpcionesHorario.addEventListener('click', function() {
+    ocultarTodasSecciones();
+  });
+
+  // Renderizar lista de médicos
+  function renderizarMedicos(medicos) {
+    const lista = document.getElementById('listaMedicos');
+    
+    if (medicos.length === 0) {
+      lista.innerHTML = '<div style="text-align: center; color: #999; padding: 40px;">No hay médicos disponibles</div>';
+      return;
+    }
+
+    let html = '';
+    medicos.forEach(medico => {
+      html += `
+        <div style="background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); cursor: pointer; transition: all 0.3s;" 
+             class="medico-card" data-id="${medico.id}" data-nombre="${medico.nombre}">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+              <h4 style="color: #333; margin: 0 0 8px 0; font-size: 1.2em;">👨‍⚕️ ${medico.nombre}</h4>
+              <p style="color: #666; margin: 0; font-size: 0.9em;">📧 ${medico.email}</p>
+            </div>
+            <button class="btn-ver-turnos" style="padding: 10px 20px; background: #667eea; color: white; border: none; border-radius: 20px; font-weight: 600; cursor: pointer;">
+              Ver Turnos →
+            </button>
+          </div>
+        </div>
+      `;
+    });
+
+    lista.innerHTML = html;
+
+    // Agregar eventos a las tarjetas de médicos
+    document.querySelectorAll('.medico-card').forEach(card => {
+      card.addEventListener('click', async function() {
+        const idMedico = this.dataset.id;
+        const nombreMedico = this.dataset.nombre;
+        await cargarTurnosMedico(idMedico, nombreMedico);
+      });
+    });
+  }
+
+  // Cargar turnos de un médico específico
+  async function cargarTurnosMedico(idMedico, nombreMedico) {
+    mostrarLoading();
+    medicoSeleccionado = { id: idMedico, nombre: nombreMedico };
+    
+    try {
+      const response = await fetch(`/api/turnos/medico/${idMedico}/libres/`);
+      const data = await response.json();
+      
+      if (data.success) {
+        document.getElementById('tituloTurnosMedico').textContent = `Turnos Disponibles - ${nombreMedico}`;
+        turnosMedicoSeleccionado = data.turnos; // Guardar los turnos
+        renderizarCalendarioPaciente(data.turnos);
+        seccionMedico.style.display = 'none';
+        seccionTurnosMedico.style.display = 'block';
+      } else {
+        mostrarError(data.error);
+      }
+    } catch (error) {
+      mostrarError('Error al cargar turnos del médico: ' + error.message);
+    } finally {
+      ocultarLoading();
+    }
+  }
+
+  // Variables para el calendario del paciente
+  let turnosMedicoSeleccionado = [];
+  let currentDatePaciente = new Date();
+  
+  // Elementos del calendario del paciente
+  const mesActualPaciente = document.getElementById('mesActualPaciente');
+  const calendarDaysPaciente = document.getElementById('calendarDaysPaciente');
+  const prevMonthPaciente = document.getElementById('prevMonthPaciente');
+  const nextMonthPaciente = document.getElementById('nextMonthPaciente');
+  const todayBtnPaciente = document.getElementById('todayBtnPaciente');
+  const calendarioMedicoSeleccionado = document.getElementById('calendarioMedicoSeleccionado');
+  const noTurnosMedico = document.getElementById('noTurnosMedico');
+  
+  // Modal del paciente
+  const modalDiaPaciente = document.getElementById('modalDiaPaciente');
+  const modalClosePaciente = document.getElementById('modalClosePaciente');
+  const modalTituloPaciente = document.getElementById('modalTituloPaciente');
+  const modalBodyPaciente = document.getElementById('modalBodyPaciente');
+
+  // Eventos de navegación del calendario paciente
+  prevMonthPaciente.addEventListener('click', function() {
+    currentDatePaciente.setMonth(currentDatePaciente.getMonth() - 1);
+    renderizarCalendarioPaciente(turnosMedicoSeleccionado);
+  });
+
+  nextMonthPaciente.addEventListener('click', function() {
+    currentDatePaciente.setMonth(currentDatePaciente.getMonth() + 1);
+    renderizarCalendarioPaciente(turnosMedicoSeleccionado);
+  });
+
+  todayBtnPaciente.addEventListener('click', function() {
+    currentDatePaciente = new Date();
+    renderizarCalendarioPaciente(turnosMedicoSeleccionado);
+  });
+
+  // Cerrar modal paciente
+  modalClosePaciente.addEventListener('click', function() {
+    modalDiaPaciente.style.display = 'none';
+  });
+
+  modalDiaPaciente.addEventListener('click', function(e) {
+    if (e.target === modalDiaPaciente) {
+      modalDiaPaciente.style.display = 'none';
+    }
+  });
+
+  // Renderizar calendario para pacientes
+  function renderizarCalendarioPaciente(turnos) {
+    if (turnos.length === 0) {
+      calendarioMedicoSeleccionado.style.display = 'none';
+      noTurnosMedico.style.display = 'block';
+      return;
+    }
+
+    noTurnosMedico.style.display = 'none';
+    calendarioMedicoSeleccionado.style.display = 'block';
+
+    const year = currentDatePaciente.getFullYear();
+    const month = currentDatePaciente.getMonth();
+    
+    // Actualizar título del mes
+    const monthNames = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
+                       'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+    mesActualPaciente.textContent = `${monthNames[month]} ${year}`;
+
+    // Primer y último día del mes
+    const firstDay = new Date(year, month, 1);
+    const lastDay = new Date(year, month + 1, 0);
+    const startingDayOfWeek = firstDay.getDay();
+    const prevMonthLastDay = new Date(year, month, 0).getDate();
+    
+    // Limpiar calendario
+    calendarDaysPaciente.innerHTML = '';
+    
+    // Días del mes anterior
+    for (let i = startingDayOfWeek - 1; i >= 0; i--) {
+      const day = prevMonthLastDay - i;
+      const dayDiv = createDayDivPaciente(day, true, new Date(year, month - 1, day));
+      calendarDaysPaciente.appendChild(dayDiv);
+    }
+    
+    // Días del mes actual
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    
+    for (let day = 1; day <= lastDay.getDate(); day++) {
+      const date = new Date(year, month, day);
+      const isToday = date.getTime() === today.getTime();
+      const dayDiv = createDayDivPaciente(day, false, date, isToday);
+      calendarDaysPaciente.appendChild(dayDiv);
+    }
+    
+    // Días del siguiente mes
+    const totalCells = calendarDaysPaciente.children.length;
+    const remainingCells = 35 - totalCells;
+    
+    for (let day = 1; day <= remainingCells; day++) {
+      const dayDiv = createDayDivPaciente(day, true, new Date(year, month + 1, day));
+      calendarDaysPaciente.appendChild(dayDiv);
+    }
+  }
+
+  function createDayDivPaciente(dayNumber, isOtherMonth, date, isToday = false) {
+    const dayDiv = document.createElement('div');
+    dayDiv.className = 'calendar-day';
+    
+    if (isOtherMonth) {
+      dayDiv.classList.add('other-month');
+    }
+    
+    if (isToday) {
+      dayDiv.classList.add('today');
+    }
+    
+    // Número del día
+    const dayNumberDiv = document.createElement('div');
+    dayNumberDiv.className = 'calendar-day-number';
+    dayNumberDiv.textContent = dayNumber;
+    dayDiv.appendChild(dayNumberDiv);
+    
+    // Obtener turnos para este día
+    if (!isOtherMonth) {
+      const turnosDelDia = getTurnosForDatePaciente(date);
+      
+      if (turnosDelDia.length > 0) {
+        // Mostrar resumen de turnos
+        const resumenDiv = document.createElement('div');
+        resumenDiv.style.cssText = 'font-size: 0.85em; color: #52c41a; font-weight: 600; margin-top: 5px;';
+        resumenDiv.textContent = `${turnosDelDia.length} turno${turnosDelDia.length > 1 ? 's' : ''} disponible${turnosDelDia.length > 1 ? 's' : ''}`;
+        dayDiv.appendChild(resumenDiv);
+        
+        // Hacer clickeable el día
+        dayDiv.style.cursor = 'pointer';
+        dayDiv.addEventListener('click', function() {
+          mostrarModalTurnosPaciente(date, turnosDelDia);
+        });
+      }
+    }
+    
+    return dayDiv;
+  }
+
+  function getTurnosForDatePaciente(date) {
+    return turnosMedicoSeleccionado.filter(turno => {
+      const turnoDate = new Date(turno.fecha_hora);
+      return turnoDate.getFullYear() === date.getFullYear() &&
+             turnoDate.getMonth() === date.getMonth() &&
+             turnoDate.getDate() === date.getDate();
+    });
+  }
+
+  function mostrarModalTurnosPaciente(date, turnos) {
+    const fechaStr = date.toLocaleDateString('es-AR', { 
+      weekday: 'long', 
+      year: 'numeric', 
+      month: 'long', 
+      day: 'numeric' 
+    });
+    
+    modalTituloPaciente.textContent = `Turnos Disponibles - ${fechaStr}`;
+    
+    let html = '';
+    if (turnos.length === 0) {
+      html = '<div class="no-turnos"><div class="icon">📅</div><p>No hay turnos disponibles para este día</p></div>';
+    } else {
+      turnos.forEach(turno => {
+        const fecha = new Date(new Date(turno.fecha_hora).getTime() + 3 * 60 * 60 * 1000);
+        const hora = fecha.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
+        
+        html += `
+          <div class="modal-turno libre">
+            <div class="modal-turno-header">
+              <div class="modal-turno-hora">🕐 ${hora}</div>
+              <button class="btn-reservar-modal" data-id="${turno.id}" 
+                      style="padding: 10px 20px; background: #52c41a; color: white; border: none; border-radius: 20px; font-weight: 600; cursor: pointer;">
+                Reservar
+              </button>
+            </div>
+          </div>
+        `;
+      });
+    }
+    
+    modalBodyPaciente.innerHTML = html;
+    
+    // Agregar eventos a los botones de reservar en el modal
+    document.querySelectorAll('.btn-reservar-modal').forEach(btn => {
+      btn.addEventListener('click', async function() {
+        const idTurno = this.dataset.id;
+        modalDiaPaciente.style.display = 'none';
+        await reservarTurno(idTurno);
+      });
+    });
+    
+    modalDiaPaciente.style.display = 'flex';
+  }
+
+  // Reservar un turno
+  async function reservarTurno(idTurno) {
+    if (!confirm('¿Confirma que desea reservar este turno?')) {
+      return;
+    }
+
+    mostrarLoading();
+
+    try {
+      const response = await fetch('/api/turnos/reservar/', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRFToken': getCookie('csrftoken')
+        },
+        body: JSON.stringify({
+          id_turno: idTurno
+        })
+      });
+
+      const data = await response.json();
+
+      if (data.success) {
+        alert('¡Turno reservado exitosamente!');
+        ocultarTodasSecciones();
+      } else {
+        mostrarError(data.error || 'Error al reservar el turno');
+      }
+    } catch (error) {
+      mostrarError('Error de conexión: ' + error.message);
+    } finally {
+      ocultarLoading();
+    }
+  }
+
+  // Funciones auxiliares
+  function ocultarTodasSecciones() {
+    seccionMedico.style.display = 'none';
+    seccionTurnosMedico.style.display = 'none';
+    seccionTodosHorarios.style.display = 'none';
+    errorPaciente.style.display = 'none';
+  }
+
+  function mostrarLoading() {
+    loadingPaciente.style.display = 'block';
+  }
+
+  function ocultarLoading() {
+    loadingPaciente.style.display = 'none';
+  }
+
+  function mostrarError(mensaje) {
+    errorMensajePaciente.textContent = mensaje;
+    errorPaciente.style.display = 'block';
+    setTimeout(() => {
+      errorPaciente.style.display = 'none';
+    }, 5000);
+  }
+
+  function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+      const cookies = document.cookie.split(';');
+      for (let i = 0; i < cookies.length; i++) {
+        const cookie = cookies[i].trim();
+        if (cookie.substring(0, name.length + 1) === (name + '=')) {
+          cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+          break;
+        }
+      }
+    }
+    return cookieValue;
+  }
+
+  // ============================================
+  // CALENDARIO DE MIS PRÓXIMOS TURNOS
+  // ============================================
+  
+  let turnosPacienteData = [];
+  let currentDateMisTurnos = new Date();
+  
+  const mesActualMisTurnos = document.getElementById('mesActualMisTurnos');
+  const calendarDaysMisTurnos = document.getElementById('calendarDaysMisTurnos');
+  const prevMonthMisTurnos = document.getElementById('prevMonthMisTurnos');
+  const nextMonthMisTurnos = document.getElementById('nextMonthMisTurnos');
+  const todayBtnMisTurnos = document.getElementById('todayBtnMisTurnos');
+  const noTurnosPaciente = document.getElementById('noTurnosPaciente');
+  const loadingMisTurnos = document.getElementById('loadingMisTurnos');
+  
+  const modalMisTurnos = document.getElementById('modalMisTurnos');
+  const modalCloseMisTurnos = document.getElementById('modalCloseMisTurnos');
+  const modalTituloMisTurnos = document.getElementById('modalTituloMisTurnos');
+  const modalBodyMisTurnos = document.getElementById('modalBodyMisTurnos');
+  
+  // Navegación del calendario
+  prevMonthMisTurnos.addEventListener('click', function() {
+    currentDateMisTurnos.setMonth(currentDateMisTurnos.getMonth() - 1);
+    renderizarCalendarioMisTurnos();
+  });
+  
+  nextMonthMisTurnos.addEventListener('click', function() {
+    currentDateMisTurnos.setMonth(currentDateMisTurnos.getMonth() + 1);
+    renderizarCalendarioMisTurnos();
+  });
+  
+  todayBtnMisTurnos.addEventListener('click', function() {
+    currentDateMisTurnos = new Date();
+    renderizarCalendarioMisTurnos();
+  });
+  
+  // Cerrar modal
+  modalCloseMisTurnos.addEventListener('click', function() {
+    modalMisTurnos.style.display = 'none';
+  });
+  
+  modalMisTurnos.addEventListener('click', function(e) {
+    if (e.target === modalMisTurnos) {
+      modalMisTurnos.style.display = 'none';
+    }
+  });
+  
+  // Cargar turnos del paciente automáticamente
+  async function cargarTurnosPaciente() {
+    loadingMisTurnos.style.display = 'block';
+    noTurnosPaciente.style.display = 'none';
+    
+    try {
+      const response = await fetch('/api/turnos/paciente/');
+      const data = await response.json();
+      
+      if (data.success) {
+        turnosPacienteData = data.data;
+        
+        if (turnosPacienteData.length === 0) {
+          noTurnosPaciente.style.display = 'block';
+        }
+        
+        renderizarCalendarioMisTurnos();
+      } else {
+        console.error('Error al cargar turnos:', data.error);
+        noTurnosPaciente.style.display = 'block';
+      }
+    } catch (error) {
+      console.error('Error de conexión:', error);
+      noTurnosPaciente.style.display = 'block';
+    } finally {
+      loadingMisTurnos.style.display = 'none';
+    }
+  }
+  
+  // Renderizar calendario con turnos del paciente
+  function renderizarCalendarioMisTurnos() {
+    const year = currentDateMisTurnos.getFullYear();
+    const month = currentDateMisTurnos.getMonth();
+    
+    const monthNames = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
+                       'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+    mesActualMisTurnos.textContent = `${monthNames[month]} ${year}`;
+    
+    const firstDay = new Date(year, month, 1);
+    const lastDay = new Date(year, month + 1, 0);
+    const startingDayOfWeek = firstDay.getDay();
+    const prevMonthLastDay = new Date(year, month, 0).getDate();
+    
+    calendarDaysMisTurnos.innerHTML = '';
+    
+    // Días del mes anterior
+    for (let i = startingDayOfWeek - 1; i >= 0; i--) {
+      const day = prevMonthLastDay - i;
+      const dayDiv = createDayDivMisTurnos(day, true, new Date(year, month - 1, day));
+      calendarDaysMisTurnos.appendChild(dayDiv);
+    }
+    
+    // Días del mes actual
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    
+    for (let day = 1; day <= lastDay.getDate(); day++) {
+      const date = new Date(year, month, day);
+      const isToday = date.getTime() === today.getTime();
+      const dayDiv = createDayDivMisTurnos(day, false, date, isToday);
+      calendarDaysMisTurnos.appendChild(dayDiv);
+    }
+    
+    // Días del siguiente mes
+    const totalCells = calendarDaysMisTurnos.children.length;
+    const remainingCells = 35 - totalCells;
+    
+    for (let day = 1; day <= remainingCells; day++) {
+      const dayDiv = createDayDivMisTurnos(day, true, new Date(year, month + 1, day));
+      calendarDaysMisTurnos.appendChild(dayDiv);
+    }
+  }
+  
+  function createDayDivMisTurnos(dayNumber, isOtherMonth, date, isToday = false) {
+    const dayDiv = document.createElement('div');
+    dayDiv.className = 'calendar-day';
+    
+    if (isOtherMonth) {
+      dayDiv.classList.add('other-month');
+    }
+    
+    if (isToday) {
+      dayDiv.classList.add('today');
+    }
+    
+    // Número del día
+    const dayNumberDiv = document.createElement('div');
+    dayNumberDiv.className = 'calendar-day-number';
+    dayNumberDiv.textContent = dayNumber;
+    dayDiv.appendChild(dayNumberDiv);
+    
+    // Buscar turnos para este día
+    if (!isOtherMonth) {
+      const turnosDelDia = getTurnosForDateMisTurnos(date);
+      
+      if (turnosDelDia.length > 0) {
+        const turnoDiv = document.createElement('div');
+        turnoDiv.className = 'calendar-day-turno ocupado';
+        turnoDiv.textContent = `${turnosDelDia.length} turno${turnosDelDia.length > 1 ? 's' : ''}`;
+        dayDiv.appendChild(turnoDiv);
+        
+        dayDiv.style.cursor = 'pointer';
+        dayDiv.addEventListener('click', function() {
+          mostrarTurnosDelDiaMisTurnos(date, turnosDelDia);
+        });
+      }
+    }
+    
+    return dayDiv;
+  }
+  
+  function getTurnosForDateMisTurnos(date) {
+    return turnosPacienteData.filter(turno => {
+      const turnoDate = new Date(turno.fecha_hora);
+      return turnoDate.getFullYear() === date.getFullYear() &&
+             turnoDate.getMonth() === date.getMonth() &&
+             turnoDate.getDate() === date.getDate();
+    });
+  }
+  
+  function mostrarTurnosDelDiaMisTurnos(date, turnos) {
+    const fechaStr = date.toLocaleDateString('es-AR', { 
+      weekday: 'long', 
+      year: 'numeric', 
+      month: 'long', 
+      day: 'numeric' 
+    });
+    
+    modalTituloMisTurnos.textContent = `Mis Turnos - ${fechaStr}`;
+    
+    let html = '';
+    
+    // Ordenar por hora
+    turnos.sort((a, b) => new Date(a.fecha_hora) - new Date(b.fecha_hora));
+    
+    turnos.forEach(turno => {
+      const hora = new Date(turno.fecha_hora).toLocaleTimeString('es-AR', { 
+        hour: '2-digit', 
+        minute: '2-digit' 
+      });
+      
+      const medicoNombre = turno.medico ? turno.medico.nombre : 'No asignado';
+      const especialidad = turno.medico ? turno.medico.especialidad : '';
+      
+      html += `
+        <div class="modal-turno ocupado">
+          <div class="modal-turno-header">
+            <div class="modal-turno-hora">🕐 ${hora}</div>
+            <div class="modal-turno-badge ocupado">RESERVADO</div>
+          </div>
+          <div class="modal-turno-info">
+            <strong>👨‍⚕️ Médico:</strong> ${medicoNombre}
+            ${especialidad ? `<br><strong>📋 Especialidad:</strong> ${especialidad}` : ''}
+          </div>
+        </div>
+      `;
+    });
+    
+    modalBodyMisTurnos.innerHTML = html;
+    modalMisTurnos.style.display = 'flex';
+  }
+  
+  // Cargar turnos al iniciar la página
+  cargarTurnosPaciente();
+});
+{% endif %}
+</script>
+{% endblock %}

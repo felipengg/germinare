@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+
+{% block title %}Historia Clínica{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <h1>Historia Clínica</h1>
+    <p class="subtitle">
+        Paciente: <strong>{{ paciente.get_nombre_completo }}</strong>
+        — DNI {{ paciente.dni }}
+    </p>
+</div>
+
+<!-- Sección -->
+<div class="card section">
+    <h2 class="section-title">Datos del Paciente</h2>
+
+    <p><strong>Nombre:</strong> {{ paciente.get_nombre_completo }}</p>
+    <p><strong>Edad:</strong> {{ paciente.get_edad }} años</p>
+    <p><strong>Sexo:</strong> {{ paciente.get_sexo_display }}</p>
+    <p><strong>Teléfono:</strong> {{ paciente.telefono|default:"-" }}</p>
+    <p><strong>Email:</strong> {{ paciente.mail }}</p>
+</div>
+
+<!-- Primera consulta -->
+<div class="card section">
+    <h2 class="section-title">Primera Consulta</h2>
+
+    {% if primera %}
+    <p><strong>Objetivo:</strong> {{ primera.get_objetivo_display }}</p>
+    <p><strong>Antecedentes Clínicos:</strong> {{ primera.antecedentes_clinicos|default:"-" }}</p>
+    <p><strong>Observaciones:</strong> {{ primera.observaciones_iniciales|default:"-" }}</p>
+    {% else %}
+    <div class="alert alert-warning">El paciente no posee primera consulta registrada.</div>
+    {% endif %}
+</div>
+
+<!-- Segundas consultas -->
+<div class="card section">
+    <h2 class="section-title">Segundas Consultas</h2>
+
+    {% if segundas %}
+    {% for sc in segundas %}
+    <div class="inner-card">
+        <p><strong>Fecha:</strong> {{ sc.fecha|date:"d/m/Y" }}</p>
+        <p><strong>Resultados Hormonales:</strong> {{ sc.resultados_hormonales|default:"-" }}</p>
+        <p><strong>Resultados Semen:</strong> {{ sc.resultados_semen|default:"-" }}</p>
+        <p><strong>Observaciones:</strong> {{ sc.observaciones|default:"-" }}</p>
+    </div>
+    {% endfor %}
+    {% else %}
+    <div class="alert alert-info">Sin segundas consultas registradas.</div>
+    {% endif %}
+</div>
+
+<!-- Tratamientos -->
+<div class="card section">
+    <h2 class="section-title">Tratamientos</h2>
+
+    {% for t in tratamientos %}
+    <div class="inner-card">
+        <p><strong>ID:</strong> {{ t.id_tratamiento }}</p>
+        <p><strong>Estado:</strong> {{ t.get_estado_display }}</p>
+        <p><strong>Fecha de inicio:</strong> {{ t.fecha_inicio|date:"d/m/Y" }}</p>
+    </div>
+    {% empty %}
+    <div class="alert alert-info">No hay tratamientos registrados.</div>
+    {% endfor %}
+</div>
+
+<!-- Órdenes médicas -->
+<div class="card section">
+    <h2 class="section-title">Órdenes Médicas</h2>
+
+    {% for o in ordenes %}
+    <div class="inner-card">
+        <p><strong>Tipo:</strong> {{ o.get_tipo_estudio_display }}</p>
+        <p><strong>Fecha:</strong> {{ o.fecha_generacion|date:"d/m/Y H:i" }}</p>
+
+        {% if o.url_documento %}
+        <a href="{{ o.url_documento }}" class="btn btn-primary-grad" target="_blank">
+            📄 Ver PDF
+        </a>
+        {% else %}
+        <p><em>Sin documento disponible</em></p>
+        {% endif %}
+    </div>
+    {% empty %}
+    <div class="alert alert-info">No hay órdenes médicas registradas.</div>
+    {% endfor %}
+</div>
+
+<!-- Punciones -->
+<div class="card section">
+    <h2 class="section-title">Punciones</h2>
+
+    {% for pu in punciones %}
+    <div class="inner-card">
+        <p><strong>ID:</strong> {{ pu.id }}</p>
+        <p><strong>Fecha:</strong> {{ pu.fecha }}</p>
+        <p><strong>Quirófano:</strong> {{ pu.numero_quirofano }}</p>
+    </div>
+    {% empty %}
+    <div class="alert alert-info">No hay punciones registradas.</div>
+    {% endfor %}
+</div>
+
+<!-- Ovocitos -->
+<div class="card section">
+    <h2 class="section-title">Ovocitos</h2>
+
+    {% for o in ovocitos %}
+    <div class="inner-card">
+        <p><strong>ID:</strong> {{ o.identificador }}</p>
+        <p><strong>Estado:</strong> {{ o.get_estado_actual_display }}</p>
+    </div>
+    {% empty %}
+    <div class="alert alert-info">No hay ovocitos registrados.</div>
+    {% endfor %}
+</div>
+
+<style>
+    .section {
+        margin-bottom: 30px;
+        padding: 20px;
+    }
+
+    .section-title {
+        font-size: 1.4rem;
+        font-weight: 700;
+        color: #667eea;
+        margin-bottom: 10px;
+    }
+
+    .inner-card {
+        background: #fafafa;
+        border-radius: 10px;
+        padding: 12px 15px;
+        margin-bottom: 10px;
+        border: 1px solid #eee;
+    }
+
+    .btn-primary-grad {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 6px 14px;
+        border-radius: 8px;
+        border: none;
+        color: #fff !important;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .btn-primary-grad:hover {
+        opacity: 0.9;
+    }
+</style>
+
+{% endblock %}

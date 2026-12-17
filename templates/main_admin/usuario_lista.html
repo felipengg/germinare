@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+
+{% block title %}Usuarios - Germinare{% endblock %}
+
+{% block extra_css %}
+<style>
+  .toolbar { display:flex; gap:12px; align-items:center; margin-bottom:16px; flex-wrap: wrap; }
+  .search-bar { display:flex; gap:8px; align-items:center; }
+  .search-input {
+    min-width: 320px; padding:10px 12px; border:1px solid #e5e7eb; border-radius:10px;
+    background:#fff; outline:none;
+  }
+  .search-input:focus { border-color:#a78bfa; box-shadow:0 0 0 3px rgba(167,139,250,.15);}
+  .badge { display:inline-block; padding:2px 8px; border-radius:999px; background:#eef; font-size:.85rem; }
+  .badge.success { background:#e8f7ee; color:#1b7f3b; }
+  .badge.danger { background:#fdecec; color:#b42318; }
+  .btn.btn-sm { padding:6px 10px; font-size:.85rem; }
+  .btn.ghost { background:#f3f4f6; }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+  <h1>Usuarios</h1>
+  <p class="subtitle">Administración del sistema</p>
+</div>
+
+<div class="toolbar">
+  <a href="{% url 'main:admin_usuario_create' %}" class="btn btn-primary">
+    <span style="margin-right:6px;">➕</span> Nuevo Usuario
+  </a>
+
+  <form method="get" class="search-bar">
+    <input
+      type="text"
+      name="q"
+      class="search-input"
+      placeholder="Buscar por nombre, apellido, email o DNI"
+      value="{{ request.GET.q }}"
+    />
+    <button class="btn">Buscar</button>
+    {# Reinicia la búsqueda limpiando el querystring #}
+    <a class="btn ghost" href="{% url 'main:admin_usuario_list' %}">Reiniciar</a>
+  </form>
+</div>
+
+<div class="info-card">
+  <h2 style="margin-bottom: 12px;">Listado</h2>
+
+  <div class="table-wrapper" style="overflow:auto;">
+    <table class="table w-full">
+      <thead>
+        <tr>
+          <th style="min-width:260px;">Nombre</th>
+          <th style="min-width:120px;">DNI</th>
+          <th style="min-width:220px;">Email</th>
+          <th style="min-width:120px;">Rol</th>
+          <th style="min-width:90px;">Activo</th>
+          <th style="width:1%;"></th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for u in usuarios %}
+        <tr>
+          <td>
+            <div style="display:flex; flex-direction:column;">
+              <strong>{{ u.apellido }}, {{ u.nombre }}</strong>
+              <small style="opacity:.7;">ID #{{ u.id }}</small>
+            </div>
+          </td>
+          <td>{{ u.dni }}</td>
+          <td>{{ u.mail }}</td>
+          <td><span class="badge">{{ u.rol.nombre }}</span></td>
+          <td>
+            {% if u.activo %}
+              <span class="badge success">Sí</span>
+            {% else %}
+              <span class="badge danger">No</span>
+            {% endif %}
+          </td>
+          <!-- <td>
+            <a class="btn btn-sm" href="{% url 'main:admin_usuario_update' u.pk %}">Editar</a>
+          </td> -->
+        </tr>
+      {% empty %}
+        <tr>
+          <td colspan="6">
+            <div class="empty-state" style="padding:16px 0;">
+              <p>No hay usuarios.</p>
+            </div>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if page_obj %}
+  <div class="pagination" style="display:flex; justify-content:space-between; align-items:center; margin-top:12px;">
+    <div class="text-sm" style="opacity:.8;">
+      Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}
+      {% if q %} · Búsqueda: “{{ q }}”{% endif %}
+    </div>
+    <div style="display:flex; gap:6px;">
+      {% if page_obj.has_previous %}
+        <a class="btn btn-sm" href="?q={{ q }}&page=1">« Primero</a>
+        <a class="btn btn-sm" href="?q={{ q }}&page={{ page_obj.previous_page_number }}">‹ Anterior</a>
+      {% else %}
+        <span class="btn btn-sm disabled">« Primero</span>
+        <span class="btn btn-sm disabled">‹ Anterior</span>
+      {% endif %}
+
+      {% if page_obj.has_next %}
+        <a class="btn btn-sm" href="?q={{ q }}&page={{ page_obj.next_page_number }}">Siguiente ›</a>
+        <a class="btn btn-sm" href="?q={{ q }}&page={{ page_obj.paginator.num_pages }}">Último »</a>
+      {% else %}
+        <span class="btn btn-sm disabled">Siguiente ›</span>
+        <span class="btn btn-sm disabled">Último »</span>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+{% endblock %}

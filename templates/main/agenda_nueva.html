@@ -1,0 +1,126 @@
+{% extends 'base.html' %}
+
+{% block title %}Agenda Nueva - Médico{% endblock %}
+
+{% block extra_css %}
+<style>
+  /* Layout general */
+  .page-header { margin-bottom: 18px; }
+  .page-header h1 { margin: 0; font-weight: 800; font-size: 28px; color: #1f2937; }
+  .page-subtitle { color: #6b7280; margin-top: 6px; }
+
+  .actions-bar { display:flex; gap:12px; align-items:center; margin: 14px 0 22px; }
+
+  /* Card / panel */
+  .panel {
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+    padding: 22px;
+  }
+
+  /* Form */
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .form-row { display:flex; flex-direction:column; gap:6px; }
+  .form-row-full { grid-column: 1 / -1; }
+
+  .form-row label { font-weight: 600; color: #374151; }
+  .panel select, .panel input[type="text"], .panel input[type="time"] {
+    width: 100%;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 10px 12px;
+    outline: none;
+    transition: box-shadow .15s ease, border-color .15s ease;
+    background: #fff;
+  }
+  .panel select:focus, .panel input:focus {
+    border-color: #6366f1;
+    box-shadow: 0 0 0 3px rgba(99,102,241,0.15);
+  }
+
+  /* Messages */
+  .msgs { margin-bottom: 14px; }
+  .msg { padding: 10px 12px; border-radius: 10px; margin-bottom: 8px; font-weight: 500; }
+  .msg.success { background:#ecfdf5; border:1px solid #a7f3d0; color:#065f46; }
+  .msg.error { background:#fef2f2; border:1px solid #fecaca; color:#991b1b; }
+  .msg.warning { background:#fffbeb; border:1px solid #fde68a; color:#92400e; }
+
+  /* Botones */
+  .btn { display:inline-block; padding:10px 16px; border:0; border-radius: 999px; font-weight:700; cursor:pointer; text-decoration:none; }
+  .btn-primary { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color:#fff; }
+  .btn-secondary { background:#f3f4f6; color:#374151; }
+  .btn-primary:hover { filter: brightness(1.02); transform: translateY(-1px); }
+  .btn-secondary:hover { background:#e5e7eb; }
+
+  /* Notita */
+  .helper-note {
+    background:#f8f9ff; border:1px dashed #c7d2fe; color:#4f46e5;
+    padding:10px 12px; border-radius:10px; font-size:.95rem;
+  }
+
+  @media (max-width: 840px) {
+    .form-grid { grid-template-columns: 1fr; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+
+  <div class="page-header">
+    <h1>Publicar disponibilidad del médico #{{ id_medico }}</h1>
+    <div class="page-subtitle">Definí un día de la semana y franja horaria para crear turnos en las próximas 5 semanas.</div>
+  </div>
+
+  <div class="actions-bar">
+    <a href="{% url 'main:mis_turnos' %}" class="btn btn-secondary">◀ Volver a Mis Turnos</a>
+  </div>
+
+  <div class="msgs">
+    {% if messages %}
+      {% for m in messages %}
+        <div class="msg {% if m.tags %}{{ m.tags }}{% endif %}">{{ m }}</div>
+      {% endfor %}
+    {% endif %}
+  </div>
+
+  <div class="panel">
+    <form method="post" novalidate>
+      {% csrf_token %}
+
+      <div class="form-grid">
+        <div class="form-row">
+          <label for="{{ form.dia_semana.id_for_label }}">Día de la semana</label>
+          {{ form.dia_semana }}
+          {% for e in form.dia_semana.errors %}<div class="msg error">{{ e }}</div>{% endfor %}
+        </div>
+
+        <div class="form-row">
+          <label for="{{ form.hora_inicio.id_for_label }}">Hora inicio</label>
+          {# si preferís el input nativo de hora, podés usar un widget TimeInput en el form #}
+          {{ form.hora_inicio }}
+          {% for e in form.hora_inicio.errors %}<div class="msg error">{{ e }}</div>{% endfor %}
+        </div>
+
+        <div class="form-row">
+          <label for="{{ form.hora_fin.id_for_label }}">Hora fin</label>
+          {{ form.hora_fin }}
+          {% for e in form.hora_fin.errors %}<div class="msg error">{{ e }}</div>{% endfor %}
+        </div>
+
+        <div class="form-row form-row-full">
+          <div class="helper-note">
+            🛈 Se crearán turnos disponibles para ese <strong>día de la semana</strong> entre la franja indicada,
+            replicado en las <strong>próximas 5 semanas</strong>. Si algún turno ya existe, la API lo omite (sin duplicar).
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:18px; display:flex; gap:10px;">
+        <button type="submit" class="btn btn-primary">Publicar grilla</button>
+        <a href="{% url 'main:mis_turnos' %}" class="btn btn-secondary">Cancelar</a>
+      </div>
+    </form>
+  </div>
+
+{% endblock %}

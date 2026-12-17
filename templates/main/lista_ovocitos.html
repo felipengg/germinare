@@ -1,0 +1,256 @@
+{% extends "base.html" %}
+
+{% block content %}
+<a href="javascript:history.back()" class="back-link">
+  ← Volver atrás
+</a>
+
+<div class="tratamiento-header-card">
+  <div class="header-top">
+    <div class="header-title">
+      <h1>🧬 Ovocitos del sistema</h1>
+    </div>
+  </div>
+
+  <div class="ovocito-filters">
+    <form method="get" class="filters-form">
+      <div class="filters-row">
+        <div class="filter-item">
+          <label class="info-label">Buscar</label>
+          <input type="text"
+                 name="q"
+                 value="{{ q }}"
+                 class="form-control"
+                 placeholder="Identificador, paciente o DNI...">
+        </div>
+        <div class="filter-item">
+          <label class="info-label">Estado actual</label>
+          <select name="estado" class="form-control">
+            <option value="">Todos</option>
+            <option value="muy_inmaduro" {% if estado == "muy_inmaduro" %}selected{% endif %}>
+              Muy inmaduro
+            </option>
+            <option value="inmaduro" {% if estado == "inmaduro" %}selected{% endif %}>
+              Inmaduro
+            </option>
+            <option value="maduro" {% if estado == "maduro" %}selected{% endif %}>
+              Maduro
+            </option>
+            <option value="descartado" {% if estado == "descartado" %}selected{% endif %}>
+              Descartado
+            </option>
+          </select>
+        </div>
+        <div class="filter-actions">
+          <button type="submit" class="btn-registrar-consulta">
+            🔍 Filtrar
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="detail-section">
+  <div class="section-title">
+    <span class="icon">📊</span>
+    <span>Listado de ovocitos</span>
+  </div>
+
+  {% if page_obj.object_list %}
+  <div class="table-responsive">
+    <table class="ovocitos-table">
+      <thead>
+        <tr>
+          <th>Identificador</th>
+          <th>Paciente</th>
+          <th>Fecha punción</th>
+          <th>Estado inicial</th>
+          <th>Estado actual</th>
+          <th>Operador</th>
+          <th>Tratamiento</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for ovo in page_obj %}
+        <tr>
+          <td>
+            <a href="{% url 'main:detalle_ovocito' ovo.id %}" class="ovocito-link">
+              {{ ovo.identificador }}
+            </a>
+          </td>
+          <td>
+            {{ ovo.puncion.paciente.get_nombre_completo }}
+            <br>
+            <span class="helper-text">DNI {{ ovo.puncion.paciente.dni }}</span>
+          </td>
+          <td>
+            {{ ovo.puncion.fecha|date:"d/m/Y" }}
+            {{ ovo.puncion.hora|time:"H:i" }}hs
+          </td>
+          <td>
+            <span class="estado-badge estado-{{ ovo.estado_inicial }}">
+              {{ ovo.get_estado_inicial_display }}
+            </span>
+          </td>
+          <td>
+            <span class="estado-badge estado-{{ ovo.estado_actual }} estado-actual">
+              {{ ovo.get_estado_actual_display }}
+            </span>
+          </td>
+          <td>
+            {{ ovo.puncion.operador.get_nombre_completo }}
+          </td>
+          <td>
+            #{{ ovo.puncion.tratamiento.id_tratamiento }}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Paginación básica -->
+  <div class="pagination">
+    {% if page_obj.has_previous %}
+      <a href="?page={{ page_obj.previous_page_number }}&q={{ q }}&estado={{ estado }}">« Anterior</a>
+    {% endif %}
+    <span>Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}
+      <a href="?page={{ page_obj.next_page_number }}&q={{ q }}&estado={{ estado }}">Siguiente »</a>
+    {% endif %}
+  </div>
+  {% else %}
+    <p class="helper-text">No se encontraron ovocitos con los criterios seleccionados.</p>
+  {% endif %}
+</div>
+
+<style>
+  .ovocito-filters {
+    margin-top: 15px;
+  }
+
+  .filters-form {
+    width: 100%;
+  }
+
+  .filters-row {
+    display: grid;
+    grid-template-columns: 2fr 1.2fr auto;
+    gap: 15px;
+    align-items: flex-end;
+  }
+
+  .filter-item {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .filter-actions {
+    display: flex;
+    align-items: flex-end;
+  }
+
+  .table-responsive {
+    overflow-x: auto;
+  }
+
+  .ovocitos-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+  }
+
+  .ovocitos-table th,
+  .ovocitos-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid #f0f0f0;
+    text-align: left;
+  }
+
+  .ovocitos-table thead th {
+    background: #f9fafb;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #6b7280;
+  }
+
+  .ovocito-link {
+    color: #4f46e5;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .ovocito-link:hover {
+    text-decoration: underline;
+  }
+
+  .estado-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    border: 1px solid #e5e7eb;
+    background: #ffffff;
+  }
+
+  .estado-actual {
+    box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.18);
+  }
+
+  .estado-muy_inmaduro {
+    border-color: #f59e0b;
+    color: #92400e;
+    background: #fef3c7;
+  }
+
+  .estado-inmaduro {
+    border-color: #3b82f6;
+    color: #1d4ed8;
+    background: #dbeafe;
+  }
+
+  .estado-maduro {
+    border-color: #10b981;
+    color: #065f46;
+    background: #d1fae5;
+  }
+
+  .estado-descartado {
+    border-color: #ef4444;
+    color: #991b1b;
+    background: #fee2e2;
+    text-decoration: line-through;
+  }
+
+  .pagination {
+    margin-top: 15px;
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    font-size: 0.9rem;
+    align-items: center;
+  }
+
+  .pagination a {
+    color: #4f46e5;
+    text-decoration: none;
+    font-weight: 500;
+  }
+
+  .pagination a:hover {
+    text-decoration: underline;
+  }
+
+  @media (max-width: 768px) {
+    .filters-row {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+{% endblock %}

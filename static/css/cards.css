@@ -1,0 +1,247 @@
+/* ================================================
+   COMPONENTES DE TARJETAS (CARDS)
+   ================================================ */
+
+/* Tarjeta base */
+.card {
+  background: white;
+  padding: 25px;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  transition: all var(--transition-normal);
+}
+
+.card:hover {
+  box-shadow: var(--shadow-lg);
+}
+
+/* Header de tarjeta */
+.card-header {
+  margin-bottom: 20px;
+  padding-bottom: 15px;
+  border-bottom: 2px solid var(--border-light);
+}
+
+.card-header h2,
+.card-header h3 {
+  color: var(--primary-color);
+  margin: 0;
+}
+
+/* Cuerpo de tarjeta */
+.card-body {
+  padding: 0;
+}
+
+/* Footer de tarjeta */
+.card-footer {
+  margin-top: 20px;
+  padding-top: 15px;
+  border-top: 1px solid var(--border-light);
+}
+
+/* Tarjeta con acción (clickeable) */
+.card-action {
+  cursor: pointer;
+  border: 2px solid transparent;
+  transition: all var(--transition-normal);
+}
+
+.card-action:hover {
+  transform: translateY(-5px);
+  border-color: var(--primary-color);
+  box-shadow: var(--shadow-lg);
+}
+
+/* Tarjeta de información */
+.info-card {
+  background: white;
+  padding: 25px;
+  border-radius: var(--radius-lg);
+  margin-bottom: 20px;
+  box-shadow: var(--shadow-md);
+}
+
+.info-card h2 {
+  color: var(--primary-color);
+  margin-bottom: 20px;
+  font-size: 1.4em;
+  border-bottom: 2px solid var(--border-light);
+  padding-bottom: 10px;
+}
+
+/* Grid de información dentro de la tarjeta */
+.info-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.info-item {
+  padding: 10px 0;
+}
+
+.info-label {
+  color: var(--text-tertiary);
+  font-size: 0.85em;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 5px;
+  font-weight: 600;
+}
+
+.info-value {
+  color: var(--text-primary);
+  font-size: 1.1em;
+  font-weight: 500;
+}
+
+/* Tarjetas de acción (Por Médico / Por Horario) */
+.action-card {
+  background: white;
+  padding: 40px;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  text-align: center;
+  transition: all var(--transition-normal);
+  cursor: pointer;
+  border: 2px solid transparent;
+}
+
+.action-card:hover {
+  transform: translateY(-5px);
+  box-shadow: var(--shadow-lg);
+  border-color: var(--primary-color);
+}
+
+.action-card .icon {
+  font-size: 60px;
+  margin-bottom: 20px;
+  display: block;
+}
+
+.action-card h2 {
+  color: var(--text-primary);
+  font-size: 1.5em;
+  margin-bottom: 15px;
+}
+
+.action-card p {
+  color: var(--text-secondary);
+  line-height: 1.6;
+  margin-bottom: 20px;
+}
+
+.action-card .btn {
+  display: inline-block;
+}
+
+/* Estado vacío (empty state) */
+.empty-state {
+  text-align: center;
+  padding: 40px;
+  color: var(--text-tertiary);
+}
+
+.empty-state .icon {
+  font-size: 64px;
+  margin-bottom: 15px;
+  opacity: 0.5;
+}
+
+.empty-state h3 {
+  color: var(--text-secondary);
+  margin-bottom: 10px;
+}
+
+.empty-state p {
+  color: var(--text-tertiary);
+}
+
+/* Sección de información */
+.info-section {
+  background: white;
+  padding: 30px;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  margin-bottom: 30px;
+}
+
+.info-section h3 {
+  color: var(--primary-color);
+  margin-bottom: 15px;
+  font-size: 1.3em;
+}
+
+.info-section ul {
+  list-style: none;
+  padding: 0;
+}
+
+.info-section ul li {
+  padding: 10px 0;
+  color: var(--text-secondary);
+  border-bottom: 1px solid var(--border-light);
+}
+
+.info-section ul li:last-child {
+  border-bottom: none;
+}
+
+.info-section ul li::before {
+  content: '✓';
+  color: var(--primary-color);
+  font-weight: bold;
+  margin-right: 10px;
+}
+
+/* Grid de tarjetas */
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 20px;
+}
+
+/* ================================================
+   RESPONSIVE - MOBILE
+   ================================================ */
+
+@media (max-width: 768px) {
+  .card,
+  .info-card,
+  .info-section {
+    padding: 20px;
+  }
+
+  .action-card {
+    padding: 30px 20px;
+  }
+
+  .action-card .icon {
+    font-size: 48px;
+  }
+
+  .action-card h2 {
+    font-size: 1.3em;
+  }
+
+  .info-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .card-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .info-card h2 {
+    font-size: 1.2em;
+  }
+
+  .empty-state {
+    padding: 30px 15px;
+  }
+
+  .empty-state .icon {
+    font-size: 48px;
+  }
+}

@@ -1,0 +1,314 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+  /* Puedes mover esto a tu CSS global si querés */
+  .pagos-section-card {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    margin-top: 25px;
+  }
+
+  .pagos-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+  }
+
+  .pagos-summary-amount {
+    font-size: 1.8em;
+    font-weight: 700;
+    color: #333;
+  }
+
+  .pagos-summary-label {
+    font-size: 0.9em;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #888;
+    font-weight: 600;
+  }
+
+  .pagos-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .pagos-chip-pendiente {
+    background: #fff3cd;
+    color: #856404;
+  }
+
+  .pagos-chip-pagado {
+    background: #d4edda;
+    color: #155724;
+  }
+
+  .pagos-chip-obra {
+    background: #e2e8ff;
+    color: #2c3e9f;
+  }
+
+  .pagos-table-wrapper {
+    margin-top: 10px;
+    overflow-x: auto;
+  }
+
+  .pagos-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.95rem;
+  }
+
+  .pagos-table th,
+  .pagos-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid #f0f0f0;
+    text-align: left;
+    vertical-align: middle;
+  }
+
+  .pagos-table th {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #888;
+  }
+
+  .pagos-table tbody tr:hover {
+    background: #f9fafb;
+  }
+
+  .btn-pagar {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: #fff;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .btn-pagar:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 5px 12px rgba(102, 126, 234, 0.35);
+    color: #fff;
+  }
+
+  .pagos-empty {
+    margin-top: 10px;
+    font-size: 0.95rem;
+    color: #888;
+  }
+</style>
+
+<div class="container mt-4">
+  <!-- Header estilo tratamiento -->
+  <div class="tratamiento-header-card">
+    <div class="header-top">
+      <div class="header-title">
+        <span class="icon">💳</span>
+        <div>
+          <h1>Pagos online</h1>
+          <div style="font-size: 0.9em; color: #777;">
+            Gestión de órdenes de pago y deudas del paciente
+          </div>
+        </div>
+      </div>
+
+      <span class="estado-badge estado-activo">
+        Cuenta activa
+      </span>
+    </div>
+
+    <!-- Box de paciente -->
+    <div class="paciente-info-box">
+      <div class="paciente-avatar">
+        {{ paciente.nombre|first }}{{ paciente.apellido|first }}
+      </div>
+      <div class="paciente-datos">
+        <h3>{{ paciente.nombre }} {{ paciente.apellido }}</h3>
+        <p>
+          DNI: {{ paciente.dni }}<br>
+          {% if paciente.obra_social %}
+            Obra social: {{ paciente.obra_social.nombre }}
+          {% endif %}
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Grid de detalles -->
+  <div class="details-grid">
+
+    <!-- Deuda total -->
+    <div class="detail-section">
+      <div class="section-title">
+        <span class="icon">📊</span>
+        <span>Resumen de deuda</span>
+      </div>
+
+      {% if deuda_total is not None %}
+        <div class="pagos-summary">
+          <div>
+            <div class="pagos-summary-label">Deuda total pendiente</div>
+            <div class="pagos-summary-amount">
+              ${{ deuda_total|floatformat:2 }}
+            </div>
+          </div>
+          {% if deuda_total > 0 %}
+            <span class="pagos-chip pagos-chip-pendiente">
+              Pendiente de pago
+            </span>
+          {% else %}
+            <span class="pagos-chip pagos-chip-pagado">
+              Sin deudas
+            </span>
+          {% endif %}
+        </div>
+      {% else %}
+        <p class="text-muted">No se pudo obtener la deuda total en este momento.</p>
+      {% endif %}
+    </div>
+
+    <!-- Órdenes pendientes -->
+    <div class="detail-section">
+      <div class="section-title">
+        <span class="icon">⏳</span>
+        <span>Órdenes de pago pendientes</span>
+      </div>
+
+      {% if pagos_pendientes %}
+        <div class="pagos-table-wrapper">
+          <table class="pagos-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Monto</th>
+                <th>Obra social</th>
+                <th>Estados</th>
+                <th class="text-end"></th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for pago in pagos_pendientes %}
+                <tr>
+                  <td>#{{ pago.id }}</td>
+                  <td>${{ pago.monto_total|floatformat:2 }}</td>
+                  <td>
+                    {% if pago.obra_social %}
+                      <span class="pagos-chip pagos-chip-obra">
+                        {{ pago.obra_social.sigla }} · {{ pago.obra_social.nombre }}
+                      </span>
+                    {% else %}
+                      -
+                    {% endif %}
+                  </td>
+                  <td>
+                    <div style="display:flex; flex-wrap:wrap; gap:6px;">
+                      <span class="pagos-chip pagos-chip-pendiente">
+                        Paciente: {{ pago.estado_paciente }}
+                      </span>
+                      <span class="pagos-chip" style="background:#eef2ff; color:#3730a3;">
+                        Obra social: {{ pago.estado_obra_social }}
+                      </span>
+                    </div>
+                  </td>
+                  <td style="text-align:right;">
+                    {% if paciente.es_paciente %}
+                    <form action="{% url 'main:pagar_orden_paciente' pago.id %}" method="post" style="display:inline;">
+                      {% csrf_token %}
+                      <button type="submit" class="btn-pagar">
+                        Pagar
+                      </button>
+                    </form>
+                    {% endif %}
+                  {% if paciente.es_director_medico %}
+
+                    <form action="{% url 'main:pagar_orden_obra_social' pago.id %}" method="post">
+                      {% csrf_token %}
+                      <button class="btn btn-success btn-sm">
+                          Pago Obra
+                      </button>
+                  </form>
+                  {% endif %}
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p class="pagos-empty">No tenés órdenes de pago pendientes 🎉</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Pagos realizados -->
+  <div class="pagos-section-card">
+    <div class="section-title">
+      <span class="icon">✅</span>
+      <span>Pagos realizados</span>
+    </div>
+
+    {% if pagos_pagados %}
+      <div class="pagos-table-wrapper">
+        <table class="pagos-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Monto</th>
+              <th>Obra social</th>
+              <th>Estados</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for pago in pagos_pagados %}
+              <tr>
+                <td>#{{ pago.id }}</td>
+                <td>${{ pago.monto_total|floatformat:2 }}</td>
+                <td>
+                  {% if pago.obra_social %}
+                    <span class="pagos-chip pagos-chip-obra">
+                      {{ pago.obra_social.sigla }} · {{ pago.obra_social.nombre }}
+                    </span>
+                  {% else %}
+                    -
+                  {% endif %}
+                </td>
+                <td>
+                  <div style="display:flex; flex-wrap:wrap; gap:6px;">
+                    <span class="pagos-chip pagos-chip-pagado">
+                      Paciente: {{ pago.estado_paciente }}
+                    </span>
+                    <span class="pagos-chip" style="background:#e6fffa; color:#0f766e;">
+                      Obra social: {{ pago.estado_obra_social }}
+                    </span>
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="pagos-empty">Todavía no tenés pagos realizados.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

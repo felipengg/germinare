@@ -1,0 +1,395 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Registrar Embrión - Tratamiento {{ tratamiento.id_tratamiento }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/forms.css' %}">
+<link rel="stylesheet" href="{% static 'css/cards.css' %}">
+<style>
+  .page-header {
+    margin-bottom: 30px;
+  }
+  
+  .page-header h1 {
+    color: var(--primary-color);
+    font-size: 2rem;
+    margin-bottom: 10px;
+  }
+  
+  .paciente-info {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 15px;
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+    border-radius: var(--radius-md);
+    margin-top: 15px;
+  }
+  
+  .paciente-avatar {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1.5rem;
+    font-weight: bold;
+  }
+  
+  .paciente-details h3 {
+    margin: 0 0 5px 0;
+    color: #333;
+    font-size: 1.1rem;
+  }
+  
+  .paciente-meta {
+    font-size: 0.9rem;
+    color: #666;
+  }
+  
+  .form-section {
+    background: white;
+    padding: 30px;
+    border-radius: var(--radius-lg);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    margin-bottom: 25px;
+  }
+  
+  .section-title {
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: var(--primary-color);
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--primary-color);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  
+  .form-group {
+    margin-bottom: 20px;
+  }
+  
+  .form-label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 500;
+    color: #333;
+  }
+  
+  .form-label.required::after {
+    content: ' *';
+    color: #dc3545;
+  }
+  
+  .form-control, .form-select {
+    width: 100%;
+    padding: 10px 15px;
+    border: 1px solid #ddd;
+    border-radius: var(--radius-sm);
+    font-size: 1rem;
+    transition: all 0.3s ease;
+  }
+  
+  .form-control:focus, .form-select:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+  }
+  
+  .form-check {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 15px;
+    background: #f8f9fa;
+    border-radius: var(--radius-sm);
+  }
+  
+  .form-check-input {
+    width: 20px;
+    height: 20px;
+    cursor: pointer;
+  }
+  
+  .form-check-label {
+    cursor: pointer;
+    font-weight: 500;
+  }
+  
+  .help-text {
+    font-size: 0.875rem;
+    color: #6c757d;
+    margin-top: 5px;
+  }
+  
+  .alert-info {
+    background: #e3f2fd;
+    border-left: 4px solid #2196f3;
+    padding: 15px;
+    border-radius: var(--radius-sm);
+    margin-bottom: 20px;
+  }
+  
+  .alert-warning {
+    background: #fff3cd;
+    border-left: 4px solid #ffc107;
+    padding: 15px;
+    border-radius: var(--radius-sm);
+    margin-bottom: 20px;
+  }
+  
+  .btn-group {
+    display: flex;
+    gap: 15px;
+    margin-top: 30px;
+  }
+  
+  .btn {
+    padding: 12px 30px;
+    border-radius: var(--radius-md);
+    font-weight: 600;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.3s ease;
+    border: none;
+    cursor: pointer;
+    font-size: 1rem;
+  }
+  
+  .btn-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+  }
+  
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+  }
+  
+  .btn-secondary {
+    background: #6c757d;
+    color: white;
+  }
+  
+  .btn-secondary:hover {
+    background: #5a6268;
+  }
+  
+  .error-message {
+    color: #dc3545;
+    font-size: 0.875rem;
+    margin-top: 5px;
+  }
+  
+  .is-invalid {
+    border-color: #dc3545 !important;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 800px; margin: 0 auto; padding: 20px;">
+  <div class="page-header">
+    <h1>🧬 Registrar Embrión</h1>
+    <div class="paciente-info">
+      <div class="paciente-avatar">
+        {{ paciente_tratamiento.nombre.0 }}{{ paciente_tratamiento.apellido.0 }}
+      </div>
+      <div class="paciente-details">
+        <h3>{{ paciente_tratamiento.get_nombre_completo }}</h3>
+        <div class="paciente-meta">
+          DNI: {{ paciente_tratamiento.dni }} | Tratamiento #{{ tratamiento.id_tratamiento }}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {% if ovocitos_disponibles %}
+  <div class="alert-info">
+    <strong>ℹ️ Información:</strong> Hay {{ ovocitos_disponibles.count }} ovocito{{ ovocitos_disponibles.count|pluralize }} maduro{{ ovocitos_disponibles.count|pluralize }} disponible{{ ovocitos_disponibles.count|pluralize }} para fecundar en este tratamiento.
+  </div>
+  {% else %}
+  <div class="alert-warning">
+    <strong>⚠️ Advertencia:</strong> No hay ovocitos maduros disponibles para este tratamiento. Debe haber al menos un ovocito en estado "maduro" para registrar un embrión.
+  </div>
+  {% endif %}
+
+  <form method="post" id="embrionForm">
+    {% csrf_token %}
+    
+    <!-- Sección: Ovocito -->
+    <div class="form-section">
+      <div class="section-title">
+        <span>🥚</span>
+        <span>Ovocito utilizado</span>
+      </div>
+      
+      <div class="form-group">
+        <label for="{{ form.ovocito.id_for_label }}" class="form-label required">
+          {{ form.ovocito.label }}
+        </label>
+        {{ form.ovocito }}
+        {% if form.ovocito.errors %}
+          <div class="error-message">{{ form.ovocito.errors }}</div>
+        {% endif %}
+        <div class="help-text">Seleccione el ovocito que será fecundado</div>
+      </div>
+    </div>
+
+    <!-- Sección: Información del semen -->
+    <div class="form-section">
+      <div class="section-title">
+        <span>🔬</span>
+        <span>Información del semen</span>
+      </div>
+      
+      <div class="form-group">
+        <div class="form-check">
+          {{ form.semen_pareja }}
+          <label for="{{ form.semen_pareja.id_for_label }}" class="form-check-label">
+            {{ form.semen_pareja.label }}
+          </label>
+        </div>
+        {% if form.semen_pareja.errors %}
+          <div class="error-message">{{ form.semen_pareja.errors }}</div>
+        {% endif %}
+        <div class="help-text">Si no está marcado, se usará semen del banco (fenotípicamente similar)</div>
+      </div>
+      
+      <div class="form-group">
+        <label for="{{ form.info_semen.id_for_label }}" class="form-label required">
+          {{ form.info_semen.label }}
+        </label>
+        {{ form.info_semen }}
+        {% if form.info_semen.errors %}
+          <div class="error-message">{{ form.info_semen.errors }}</div>
+        {% endif %}
+        <div class="help-text">Incluya calidad, procedencia y otras características relevantes</div>
+      </div>
+    </div>
+
+    <!-- Sección: Técnica y calidad -->
+    <div class="form-section">
+      <div class="section-title">
+        <span>⚗️</span>
+        <span>Técnica y evaluación</span>
+      </div>
+      
+      <div class="form-group">
+        <label for="{{ form.tecnica.id_for_label }}" class="form-label required">
+          {{ form.tecnica.label }}
+        </label>
+        {{ form.tecnica }}
+        {% if form.tecnica.errors %}
+          <div class="error-message">{{ form.tecnica.errors }}</div>
+        {% endif %}
+        <div class="help-text">FIV: Fecundación In Vitro | ICSI: Inyección Intracitoplasmática</div>
+      </div>
+      
+      <div class="form-group">
+        <label for="{{ form.calidad.id_for_label }}" class="form-label required">
+          {{ form.calidad.label }}
+        </label>
+        {{ form.calidad }}
+        {% if form.calidad.errors %}
+          <div class="error-message">{{ form.calidad.errors }}</div>
+        {% endif %}
+        <div class="help-text">Evaluación de la calidad: 1 (Excelente) - 5 (Muy Mala)</div>
+      </div>
+      
+      <div class="form-group">
+        <label for="{{ form.fecha_fecundacion.id_for_label }}" class="form-label required">
+          {{ form.fecha_fecundacion.label }}
+        </label>
+        {{ form.fecha_fecundacion }}
+        {% if form.fecha_fecundacion.errors %}
+          <div class="error-message">{{ form.fecha_fecundacion.errors }}</div>
+        {% endif %}
+        <div class="help-text">Fecha en que se realizó la fecundación</div>
+      </div>
+    </div>
+
+    <!-- Sección: Observaciones -->
+    <div class="form-section">
+      <div class="section-title">
+        <span>📝</span>
+        <span>Observaciones</span>
+      </div>
+      
+      <div class="form-group">
+        <label for="{{ form.observaciones.id_for_label }}" class="form-label">
+          {{ form.observaciones.label }}
+        </label>
+        {{ form.observaciones }}
+        {% if form.observaciones.errors %}
+          <div class="error-message">{{ form.observaciones.errors }}</div>
+        {% endif %}
+        <div class="help-text">Notas adicionales sobre el proceso (opcional)</div>
+      </div>
+    </div>
+
+    <!-- Botones -->
+    <div class="btn-group">
+      <button type="submit" class="btn btn-primary" {% if not ovocitos_disponibles %}disabled{% endif %}>
+        <span>💾</span>
+        <span>Registrar Embrión</span>
+      </button>
+      <a href="{% url 'main:detalle_tratamiento' tratamiento.id_tratamiento %}" class="btn btn-secondary">
+        <span>↩️</span>
+        <span>Cancelar</span>
+      </a>
+    </div>
+  </form>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const form = document.getElementById('embrionForm');
+  
+  form.addEventListener('submit', function(e) {
+    // Validación básica
+    const requiredFields = form.querySelectorAll('[required]');
+    let isValid = true;
+    
+    requiredFields.forEach(field => {
+      if (!field.value.trim()) {
+        field.classList.add('is-invalid');
+        isValid = false;
+      } else {
+        field.classList.remove('is-invalid');
+      }
+    });
+    
+    if (!isValid) {
+      e.preventDefault();
+      alert('⚠️ Por favor complete todos los campos obligatorios marcados con *');
+      
+      // Scroll al primer campo inválido
+      const firstInvalid = form.querySelector('.is-invalid');
+      if (firstInvalid) {
+        firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        firstInvalid.focus();
+      }
+    }
+  });
+  
+  // Remover estado de error al escribir
+  form.querySelectorAll('.form-control, .form-select').forEach(field => {
+    field.addEventListener('input', function() {
+      this.classList.remove('is-invalid');
+    });
+    field.addEventListener('change', function() {
+      this.classList.remove('is-invalid');
+    });
+  });
+});
+</script>
+{% endblock %}

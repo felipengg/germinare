@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container py-4">
+
+    <h2 class="mb-4">Registrar Revisión</h2>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+
+            <h5 class="mb-3">
+                Paciente: <strong>{{ paciente.get_nombre_completo }}</strong>
+            </h5>
+            <p>
+                Tratamiento iniciado: <strong>{{ tratamiento.fecha_inicio }}</strong>
+            </p>
+            <p>
+                Fecha de la revision: <strong> {% now "d/m/Y" %} </strong>
+            </p>
+
+            <form method="POST" class="mt-4">
+                {% csrf_token %}
+
+                <div class="mb-3">
+                    {{ form.observaciones.label_tag }}
+                    {{ form.observaciones }}
+                    {% if form.observaciones.errors %}
+                        <div class="text-danger small">
+                            {{ form.observaciones.errors }}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="d-flex justify-content-end mt-4">
+                    <a href="{% url 'main:detalle_tratamiento' tratamiento.id_tratamiento %}" class="btn btn-secondary me-2">
+                        Cancelar
+                    </a>
+                    <button type="submit" class="btn btn-success">
+                        Guardar Revisión
+                    </button>
+                </div>
+            </form>
+
+        </div>
+    </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block title %}Buscar Pacientes{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <h1>Buscar Pacientes</h1>
+    <p class="subtitle">Busque un paciente del sistema por nombre, apellido o DNI.</p>
+</div>
+
+<div class="card" style="padding: 20px; margin-bottom: 25px;">
+    <form method="get" action="" style="display: flex; gap: 15px; align-items: center;">
+        <input type="text" name="q" placeholder="Buscar paciente..." value="{{ q }}" class="form-control"
+            style="flex: 1;">
+        <button class="btn btn-primary-grad">
+            🔍 Buscar
+        </button>
+    </form>
+</div>
+
+<div class="card" style="padding: 20px;">
+    <h2 style="margin-bottom: 15px;">Resultados</h2>
+
+    {% if pacientes %}
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Nombre completo</th>
+                <th>DNI</th>
+                <th>Teléfono</th>
+                <th>Email</th>
+                <th style="width: 120px;">Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for p in pacientes %}
+            <tr class="table-row-hover">
+                <td>{{ p.get_nombre_completo }}</td>
+                <td>{{ p.dni }}</td>
+                <td>{{ p.telefono|default:"-" }}</td>
+                <td>{{ p.mail }}</td>
+                <td>
+                    <a href="{% url 'main:director_historia_clinica' p.id %}" class="btn btn-sm btn-primary-grad">
+                        📄 Ver HC
+                    </a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="alert alert-info">
+        No se encontraron pacientes con ese criterio.
+    </div>
+    {% endif %}
+</div>
+
+<style>
+    .btn-primary-grad {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border: none;
+        padding: 8px 16px;
+        border-radius: 10px;
+        color: white;
+        font-weight: 600;
+        transition: 0.2s;
+        cursor: pointer;
+        text-decoration: none !important;
+        display: inline-block;
+    }
+
+    .btn-primary-grad:hover {
+        opacity: 0.9;
+    }
+
+    .table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .table th {
+        background: #f0f0ff;
+        color: #555;
+        padding: 12px;
+        text-align: left;
+        font-weight: 600;
+    }
+
+    .table td {
+        padding: 10px;
+        border-bottom: 1px solid #eee;
+    }
+
+    .table-row-hover:hover {
+        background: #f8f9ff;
+    }
+</style>
+
+{% endblock %}

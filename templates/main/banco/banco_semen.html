@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block title %}Banco de Semen - Germinare{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Banco de Semen</h1>
+    <p class="subtitle">Operaciones del laboratorio de criopreservación</p>
+</div>
+
+<div class="info-card"
+    style="background:white; padding:20px; border-radius:12px; box-shadow:0 2px 10px rgba(0,0,0,0.05);">
+    <h2 style="margin-bottom:15px;">Acciones disponibles</h2>
+    <ul class="sidebar-menu" style="padding: 0;">
+        <li style="list-style:none; margin:10px 0;">
+            <a class="btn {% if request.resolver_match.url_name == 'crear_tanque' %}btn-primary{% else %}btn{% endif %}"
+                href="{% url 'main:crear_tanque' %}">
+                🧊 Crear Tanque
+            </a>
+        </li>
+        <li style="list-style:none; margin:10px 0;">
+            <a class="btn {% if request.resolver_match.url_name == 'congelar_muestra' %}btn-success{% else %}btn{% endif %}"
+                href="{% url 'main:congelar_muestra' %}">
+                ❄️ Congelar Muestra
+            </a>
+        </li>
+        <li style="list-style:none; margin:10px 0;">
+            <a class="btn {% if request.resolver_match.url_name == 'descongelar_muestra' %}btn-danger{% else %}btn{% endif %}"
+                href="{% url 'main:descongelar_muestra' %}">
+                🔥 Descongelar Muestra
+            </a>
+        </li>
+        <li style="list-style:none; margin:10px 0;">
+            <a class="btn {% if request.resolver_match.url_name == 'verificar_muestra' %}btn-info{% else %}btn{% endif %}"
+                href="{% url 'main:verificar_muestra' %}">
+                🔍 Verificar Muestra
+            </a>
+        </li>
+    </ul>
+</div>
+
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .btn {
+        display: inline-block;
+        padding: 10px 20px;
+        border-radius: 8px;
+        text-decoration: none;
+        background-color: #f2f2f2;
+        color: #333;
+        font-weight: 500;
+        transition: all 0.3s;
+    }
+
+    .btn:hover {
+        background-color: #667eea;
+        color: white;
+    }
+
+    /* Colores activos */
+    .btn-primary {
+        background-color: #667eea;
+        color: white;
+    }
+
+    .btn-success {
+        background-color: #28a745;
+        color: white;
+    }
+
+    .btn-danger {
+        background-color: #dc3545;
+        color: white;
+    }
+
+    .btn-info {
+        background-color: #17a2b8;
+        color: white;
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Germinare{% endblock %}</title>
+  {% load static %}
+  
+  <!-- CSS Global del Sistema de Diseño -->
+  <link rel="stylesheet" href="{% static 'css/base.css' %}">
+  <link rel="stylesheet" href="{% static 'css/buttons.css' %}">
+  <link rel="stylesheet" href="{% static 'css/forms.css' %}">
+  <link rel="stylesheet" href="{% static 'css/cards.css' %}">
+  <link rel="stylesheet" href="{% static 'css/alerts.css' %}">
+  
+  <style>
+    body {
+      background: #f5f5f5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    
+    /* Header */
+    .header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 0 30px;
+      height: 70px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+    
+    .logo {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+    
+    .header-right {
+      position: relative;
+    }
+    
+    /* User Dropdown */
+    .user-dropdown {
+      position: relative;
+      display: inline-block;
+    }
+    
+    .user-button {
+      background: rgba(255, 255, 255, 0.2);
+      border: none;
+      color: white;
+      padding: 10px 20px;
+      border-radius: 25px;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: background 0.3s;
+    }
+    
+    .user-button:hover {
+      background: rgba(255, 255, 255, 0.3);
+    }
+    
+    .user-button::after {
+      content: '▼';
+      font-size: 12px;
+      transition: transform 0.3s;
+    }
+    
+    .user-dropdown.active .user-button::after {
+      transform: rotate(180deg);
+    }
+    
+    .dropdown-menu {
+      position: absolute;
+      top: 100%;
+      right: 0;
+      margin-top: 10px;
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+      min-width: 200px;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-10px);
+      transition: all 0.3s;
+    }
+    
+    .user-dropdown.active .dropdown-menu {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+    
+    .dropdown-menu a {
+      display: block;
+      padding: 12px 20px;
+      color: #333;
+      text-decoration: none;
+      transition: background 0.2s;
+      border-bottom: 1px solid #f0f0f0;
+    }
+    
+    .dropdown-menu a:first-child {
+      border-radius: 8px 8px 0 0;
+    }
+    
+    .dropdown-menu a:last-child {
+      border-bottom: none;
+      border-radius: 0 0 8px 8px;
+    }
+    
+    .dropdown-menu a:hover {
+      background: #f8f9fa;
+    }
+    
+    .dropdown-menu a.logout {
+      color: #e74c3c;
+    }
+    
+    /* Main Container */
+    .main-container {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+      position: relative;
+    }
+    
+    /* Sidebar */
+    .sidebar {
+      width: 260px;
+      background: white;
+      box-shadow: 2px 0 10px rgba(0,0,0,0.05);
+      padding: 20px 0;
+      overflow-y: auto;
+      position: fixed;
+      left: 0;
+      top: 70px;
+      bottom: 0;
+      z-index: 50;
+    }
+    
+    .sidebar-section {
+      margin-bottom: 30px;
+    }
+    
+    .sidebar-title {
+      padding: 0 20px;
+      color: #999;
+      font-size: 12px;
+      text-transform: uppercase;
+      font-weight: 600;
+      letter-spacing: 1px;
+      margin-bottom: 10px;
+    }
+    
+    .sidebar-menu {
+      list-style: none;
+    }
+    
+    .sidebar-menu li {
+      margin-bottom: 5px;
+    }
+    
+    .sidebar-menu a {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 20px;
+      color: #555;
+      text-decoration: none;
+      transition: all 0.2s;
+      border-left: 3px solid transparent;
+    }
+    
+    .sidebar-menu a:hover {
+      background: #f8f9fa;
+      color: #667eea;
+      border-left-color: #667eea;
+    }
+    
+    .sidebar-menu a.active {
+      background: #f0f0ff;
+      color: #667eea;
+      border-left-color: #667eea;
+      font-weight: 600;
+    }
+    
+    .sidebar-menu .icon {
+      font-size: 20px;
+      width: 24px;
+      text-align: center;
+    }
+    
+    /* Content Area */
+    .content {
+      flex: 1;
+      padding: 30px;
+      overflow-y: auto;
+      background: #f5f5f5;
+      margin-left: 260px;
+    }
+    
+    .content-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    
+    /* Page Header */
+    .page-header {
+      margin-bottom: 30px;
+    }
+    
+    .page-header h1 {
+      color: #333;
+      font-size: 2em;
+      margin-bottom: 5px;
+    }
+    
+    .page-header .subtitle {
+      color: #666;
+      font-size: 1.1em;
+    }
+    
+    /* Responsive */
+    @media (max-width: 768px) {
+      .sidebar {
+        left: -260px;
+        transition: left 0.3s;
+      }
+      
+      .sidebar.active {
+        left: 0;
+      }
+      
+      .content {
+        padding: 20px;
+        margin-left: 0;
+      }
+      
+      .header {
+        padding: 0 15px;
+      }
+      
+      .logo {
+        font-size: 24px;
+      }
+    }
+    
+    /* Animación para el enlace de revisiones pendientes */
+    @keyframes pulse {
+      0%, 100% {
+        box-shadow: 0 0 0 0 rgba(245, 87, 108, 0.7);
+      }
+      50% {
+        box-shadow: 0 0 20px 5px rgba(245, 87, 108, 0.3);
+      }
+    }
+  </style>
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+  <!-- Header -->
+  <header class="header">
+    <div class="header-left">
+      <div class="logo">Germinare</div>
+    </div>
+    <div class="header-right">
+      <div class="user-dropdown" id="userDropdown">
+        <button class="user-button" onclick="toggleDropdown()">
+          {{ paciente.get_nombre_completo }}
+        </button>
+        <div class="dropdown-menu">
+          <a href="{% url 'main:dashboard' %}">👤 Mi Cuenta</a>
+          <a href="{% url 'main:logout' %}" class="logout">🚪 Cerrar Sesión</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <div class="main-container">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-section">
+        <div class="sidebar-title">Menú Principal</div>
+        <ul class="sidebar-menu">
+          <li><a href="{% url 'main:dashboard' %}" {% if request.resolver_match.url_name == 'dashboard' %}class="active"{% endif %}><span class="icon">🏠</span> Dashboard</a></li>
+          
+          {% if paciente.es_paciente %}
+            <li><a href="{% url 'main:mis_turnos' %}" {% if request.resolver_match.url_name == 'mis_turnos' %}class="active"{% endif %}><span class="icon">📅</span> Mis Turnos</a></li>
+            <li>
+              <a href="{% url 'main:mis_revisiones' %}" 
+                 {% if request.resolver_match.url_name == 'mis_revisiones' %}class="active"{% endif %}
+                 {% if tiene_revisiones_sin_turno %}style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white; border-radius: 8px; animation: pulse 2s infinite;"{% endif %}>
+                <span class="icon">{% if tiene_revisiones_sin_turno %}⚠️{% else %}🔄{% endif %}</span> 
+                Revisiones
+                {% if tiene_revisiones_sin_turno %}
+                <span style="background: rgba(255,255,255,0.3); padding: 2px 8px; border-radius: 10px; font-size: 0.85em; margin-left: 5px;">!</span>
+                {% endif %}
+              </a>
+            </li>
+            <li><a href="{% url 'main:mis_tratamientos' %}" {% if request.resolver_match.url_name == 'mis_tratamientos' %}class="active"{% endif %}><span class="icon">💊</span> Tratamientos</a></li>
+            <li><a href="{% url 'main:historia_clinica' %}" {% if request.resolver_match.url_name == 'historia_clinica' %}class="active"{% endif %}><span class="icon">📋</span> Resumen de Historia Clínica</a></li>
+            <li><a href="{% url 'main:ordenes_medicas' %}" {% if request.resolver_match.url_name == 'ordenes_medicas' %}class="active"{% endif %}><span class="icon">📄</span> Mis Órdenes Médicas</a></li>
+            <li><a href="{% url 'main:pagos_online' %}" {% if request.resolver_match.url_name == 'pagos_online' %}class="active"{% endif %}><span class="icon">💳</span> Mis Pagos Online</a></li>
+          {% endif %} 
+          {% if paciente.es_director_medico %}
+            <li><a href="{% url 'main:pagos_online' %}" {% if request.resolver_match.url_name == 'pagos_online' %}class="active"{% endif %}><span class="icon">💳</span> Mis Pagos Online</a></li>
+          {% endif %} 
+
+
+
+          
+          {% if paciente.es_medico %}
+            <li><a href="{% url 'main:mis_turnos' %}" {% if request.resolver_match.url_name == 'mis_turnos' %}class="active"{% endif %}><span class="icon">📅</span> Mis Turnos</a></li>
+            <li><a href="{% url 'main:mis_pacientes' %}" {% if request.resolver_match.url_name == 'mis_pacientes' %}class="active"{% endif %}><span class="icon">👥</span> Mis Pacientes</a></li>
+            <li><a href="{% url 'main:terminos_medicos' %}" {% if request.resolver_match.url_name == 'terminos_medicos' %}class="active"{% endif %}><span class="icon">📖</span> Términos Médicos</a></li>
+            <li><a href="{% url 'main:estudios_disponibles' %}" {% if request.resolver_match.url_name == 'estudios_disponibles' %}class="active"{% endif %}><span class="icon">🔬</span> Estudios Disponibles</a></li>
+          {% endif %}
+          
+          {% if paciente.es_operador_laboratorio %}
+            <li><a href="{% url 'main:pacientes_sistema' %}" {% if request.resolver_match.url_name == 'pacientes_sistema' %}class="active"{% endif %}><span class="icon">🧑</span> Pacientes del Sistema</a></li>
+          {% endif %}
+
+          {% if paciente.es_operador_laboratorio %}
+          <div class="sidebar-section">
+            <div class="sidebar-title">Laboratorio</div>
+            <ul class="sidebar-menu">
+              <li>
+                <a href="{% url 'main:banco_semen' %}" {% if request.resolver_match.url_name == 'banco_semen' %}class="active" {% endif%}>
+                  <span class="icon">🧪</span> Banco de Semen
+                </a>
+                <a href="{% url 'main:ovocito_list' %}" {% if request.resolver_match.url_name == 'ovocito_list' %}class="active"{% endif %}>
+                  <span class="icon">🥚</span> Ovocitos
+                </a>
+                <a href="{% url 'main:embrion_list' %}" {% if request.resolver_match.url_name == 'embrion_list' %}class="active"{% endif %}>
+                  <span class="icon">🧬</span> Embriones
+                </a>
+              </li>
+            </ul>
+          </div>
+         {% endif %}
+          </ul>
+      </div>
+      
+      <div class="sidebar-section">
+        {% if paciente.rol.nombre|lower == 'admin' %}
+        <div class="sidebar-section">
+          <div class="sidebar-title">Administración</div>
+          <ul class="sidebar-menu">
+            <li>
+              <a href="{% url 'main:admin_usuario_list' %}"
+                {% if request.resolver_match.url_name == 'admin_usuario_list' %}class="active"{% endif %}>
+                <span class="icon">👥</span> Usuarios
+              </a>
+            </li>
+            <li>
+              <a href="{% url 'main:admin_usuario_create' %}"
+                {% if request.resolver_match.url_name == 'admin_usuario_create' %}class="active"{% endif %}>
+                <span class="icon">➕</span> Crear Usuario
+              </a>
+            </li>
+          </ul>
+        </div>
+        {% endif %}
+
+        <!-- DIRECTOR MÉDICO -->
+        {% if paciente.es_director_medico %}
+        <li class="sidebar-section">
+          <div class="sidebar-title">Director Médico</div>
+          <ul class="sidebar-menu">
+            <li>
+              <a href="{% url 'main:director_historias' %}"
+                class="{% if request.resolver_match.url_name == 'director_historias' %}active{% endif %}">
+                <span class="icon">📘</span> Historias Clínicas
+              </a>
+            </li>
+            <li>
+              <a href="{% url 'main:director_laboratorio' %}"
+                class="{% if request.resolver_match.url_name == 'director_laboratorio' %}active{% endif %}">
+                <span class="icon">🧬</span> Datos de Laboratorio
+              </a>
+            </li>
+          </ul>
+        </li>
+        {% endif %}
+
+
+      </ul>
+    </div>
+
+
+  
+
+    {% if paciente.es_paciente %}
+    <div class="sidebar-section">
+      <ul class="sidebar-menu">
+        <li><a href="{% url 'main:chatbot' %}"><span class="icon">❓</span> Ayuda</a></li>
+      </ul>
+    </div>
+    {% endif %}
+
+  </aside>
+
+
+    <!-- Content Area -->
+    <main class="content">
+      <div class="content-inner">
+        {% if messages %}
+          <div class="messages">
+            {% for message in messages %}
+              <div class="alert alert-{{ message.tags }}">
+                {{ message }}
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+        
+        {% block content %}{% endblock %}
+      </div>
+    </main>
+  </div>
+
+  <script>
+    function toggleDropdown() {
+      const dropdown = document.getElementById('userDropdown');
+      dropdown.classList.toggle('active');
+    }
+
+    // Close dropdown when clicking outside
+    document.addEventListener('click', function(event) {
+      const dropdown = document.getElementById('userDropdown');
+      if (!dropdown.contains(event.target)) {
+        dropdown.classList.remove('active');
+      }
+    });
+  </script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

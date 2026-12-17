@@ -1,0 +1,491 @@
+{% extends "base.html" %}
+
+{% block title %}Ovocito {{ ovocito.identificador }} - Detalle{% endblock %}
+
+{% block extra_css %}
+<style>
+  /* Grid similar a details-grid, pero adaptado a 2 columnas */
+  .ovocito-details-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 25px;
+    margin-top: 25px;
+    margin-bottom: 25px;
+  }
+
+  /* ===== HISTORIAL OVOCITO ===== */
+
+.historial-box {
+  background: #fafafa;
+  border: 1px solid #eee;
+  border-radius: 10px;
+  padding: 10px 16px;
+}
+
+.historial-item {
+  padding: 12px 0;
+  border-bottom: 1px dashed #e5e7eb;
+}
+
+.historial-item:last-child {
+  border-bottom: none;
+}
+
+.historial-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+  color: #111827;
+}
+
+.historial-fecha {
+  font-size: 13px;
+  color: #6b7280;
+  white-space: nowrap;
+}
+
+.historial-accion {
+  font-size: 14px;
+}
+
+.historial-meta {
+  margin-top: 4px;
+  font-size: 12px;
+  color: #6b7280;
+}
+
+.historial-estado {
+  font-weight: 500;
+}
+
+.historial-nota {
+  margin-top: 6px;
+  font-size: 13px;
+  background: #ffffff;
+  border-left: 3px solid #6366f1;
+  padding: 6px 10px;
+  border-radius: 4px;
+}
+
+
+  .estado-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    border: 1px solid #e5e7eb;
+    background: #ffffff;
+  }
+
+  .estado-actual {
+    box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2);
+  }
+
+  .estado-muy_inmaduro {
+    border-color: #f59e0b;
+    color: #92400e;
+    background: #fef3c7;
+  }
+
+  .estado-inmaduro {
+    border-color: #3b82f6;
+    color: #1d4ed8;
+    background: #dbeafe;
+  }
+
+  .estado-maduro {
+    border-color: #10b981;
+    color: #065f46;
+    background: #d1fae5;
+  }
+
+  .estado-descartado {
+    border-color: #ef4444;
+    color: #991b1b;
+    background: #fee2e2;
+  }
+
+  .ovocito-edit-form .form-row {
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 15px;
+    margin-bottom: 15px;
+  }
+
+  .ovocito-edit-form .form-group {
+    margin-bottom: 12px;
+  }
+
+  .ovocito-edit-form .form-actions {
+    margin-top: 10px;
+    text-align: right;
+  }
+
+  .btn-guardar-ovocito {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.6rem 1.5rem;
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    color: white;
+    text-decoration: none;
+    border-radius: 10px;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    transition: all 0.25s ease;
+  }
+
+  .btn-guardar-ovocito:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.35);
+  }
+
+  .subsection-title {
+    font-size: 0.95em;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 10px;
+  }
+
+  .observaciones-box {
+    background: #f9fafb;
+    border-radius: 10px;
+    padding: 15px 18px;
+    border: 1px solid #e5e7eb;
+    font-size: 0.95em;
+    white-space: pre-line;
+  }
+
+  @media (max-width: 768px) {
+    .ovocito-edit-form .form-row {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<a href="javascript:history.back()" class="back-link">
+  ← Volver atrás
+</a>
+
+<div class="tratamiento-header-card">
+  <div class="header-top">
+    <div class="header-title">
+      <h1>🧬 Ovocito {{ ovocito.identificador }}</h1>
+    </div>
+  </div>
+  <div class="paciente-info-box">
+    <div class="paciente-avatar">
+      {{ paciente_tratamiento.get_nombre_completo|slice:":1"|upper }}
+    </div>
+    <div class="paciente-datos">
+      <h3>{{ paciente_tratamiento.get_nombre_completo }}</h3>
+      <p>
+        📆 Punción: {{ puncion.fecha|date:"d/m/Y" }} {{ puncion.hora|time:"H:i" }}hs ·
+        Qx {{ puncion.numero_quirofano }}
+      </p>
+      <p>👨‍🔬 Operador: {{ puncion.operador.get_nombre_completo }}</p>
+    </div>
+  </div>
+  {% include 'main/ovocitos_acciones.html' %}
+</div>
+
+<div class="ovocito-details-grid">
+  <!-- Resumen del ovocito -->
+  <div class="detail-section">
+    <div class="section-title">
+      <span class="icon">📋</span>
+      <span>Resumen del ovocito</span>
+    </div>
+
+    <div class="info-row">
+      <span class="info-label">Identificador</span>
+      <span class="info-value">{{ ovocito.identificador }}</span>
+    </div>
+
+    <div class="info-row">
+      <span class="info-label">Paciente</span>
+      <span class="info-value">
+        {{ paciente_tratamiento.get_nombre_completo }} (DNI {{ paciente_tratamiento.dni }})
+      </span>
+    </div>
+
+    <div class="info-row">
+      <span class="info-label">Tratamiento</span>
+      <span class="info-value">
+        #{{ tratamiento.id_tratamiento }} · {{ tratamiento.get_estado_display }}
+      </span>
+    </div>
+
+    <div class="info-row">
+      <span class="info-label">Fecha de registro</span>
+      <span class="info-value">{{ ovocito.creado_en|date:"d/m/Y H:i" }}hs</span>
+    </div>
+
+    {% if ovocito.tiempo_maduracion_horas %}
+    <div class="info-row">
+      <span class="info-label">Tiempo de maduración</span>
+      <span class="info-value">{{ ovocito.tiempo_maduracion_horas }} hs</span>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Estados + edición -->
+  <div class="detail-section">
+    <div class="section-title">
+      <span class="icon">📊</span>
+      <span>Estados del ovocito</span>
+    </div>
+
+    <div class="info-row">
+      <span class="info-label">Estado inicial</span>
+      <span class="info-value">
+        <span class="estado-badge estado-{{ ovocito.estado_inicial }}">
+          {{ ovocito.get_estado_inicial_display }}
+        </span>
+      </span>
+    </div>
+
+    <div class="info-row">
+      <span class="info-label">Estado actual</span>
+      <span class="info-value">
+        <span class="estado-badge estado-{{ ovocito.estado_actual }} estado-actual">
+          {{ ovocito.get_estado_actual_display }}
+        </span>
+      </span>
+    </div>
+    
+
+    {% if puede_editar_ovocito %}
+    <hr style="margin: 20px 0; border-color: #f0f0f0;">
+
+    <!-- <h4 class="subsection-title">Actualizar estado</h4> -->
+
+    <!-- <form method="post" class="ovocito-edit-form">
+      {% csrf_token %}
+      {{ form.non_field_errors }}
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="{{ form.estado_actual.id_for_label }}" class="info-label">
+            Nuevo estado
+          </label>
+          {{ form.estado_actual }}
+        </div>
+        <div class="form-group">
+          <label for="{{ form.tiempo_maduracion_horas.id_for_label }}" class="info-label">
+            Tiempo de maduración (hs)
+          </label>
+          {{ form.tiempo_maduracion_horas }}
+          <span class="helper-text">
+            Solo si pasó de inmaduro a maduro por cultivo.
+          </span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="{{ form.observaciones.id_for_label }}" class="info-label">
+          Observaciones
+        </label>
+        {{ form.observaciones }}
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn-guardar-ovocito">
+          Guardar cambios
+        </button>
+      </div>
+    </form> -->
+    {% else %}
+      <span class="helper-text">
+        Solo el operador de laboratorio o el director médico pueden modificar el estado del ovocito.
+      </span>
+    {% endif %}
+  </div>
+</div>
+
+{% if tiempo_maduracion %}
+<div class="info-row">
+  <span class="info-label">Tiempo en maduración</span>
+  <span class="info-value">
+    ⏱ {{ tiempo_maduracion }} hs
+  </span>
+</div>
+{% endif %}
+
+<!-- Observaciones en card aparte -->
+<div class="detail-section">
+  <div class="section-title">
+    <span class="icon">📝</span>
+    <span>Observaciones registradas</span>
+  </div>
+
+  {% if ovocito.observaciones %}
+    <div class="observaciones-box">
+      {{ ovocito.observaciones|linebreaks }}
+    </div>
+  {% else %}
+    <span class="helper-text">Sin observaciones registradas para este ovocito.</span>
+  {% endif %}
+</div>
+
+<div class="detail-section">
+  <div class="section-title">
+    <span class="icon">🕒</span>
+    <span>Historial del ovocito</span>
+  </div>
+
+  {% if historial %}
+    <div class="historial-box">
+      {% for h in historial %}
+        <div class="historial-item">
+          <div class="historial-header">
+            <span class="historial-accion">
+              {{ h.accion }}
+            </span>
+            <span class="historial-fecha">
+              {{ h.fecha|date:"d/m/Y H:i" }}hs
+            </span>
+          </div>
+
+          <div class="historial-meta">
+            {% if h.estado_anterior or h.estado_nuevo %}
+              <span class="historial-estado">
+                Estado: {{ h.estado_anterior|default:"-" }} → {{ h.estado_nuevo|default:"-" }}
+              </span>
+              ·
+            {% endif %}
+            Operador: {{ h.operador.get_nombre_completo|default:"-" }}
+          </div>
+
+          {% if h.nota %}
+            <div class="historial-nota">
+              {{ h.nota|linebreaks }}
+            </div>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <span class="helper-text">Todavía no hay eventos registrados para este ovocito.</span>
+  {% endif %}
+</div>
+
+<style>
+  /* Grid similar a details-grid, pero adaptado a 2 columnas */
+  .ovocito-details-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 25px;
+    margin-top: 25px;
+    margin-bottom: 25px;
+  }
+
+  .estado-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    border: 1px solid #e5e7eb;
+    background: #ffffff;
+  }
+
+  .estado-actual {
+    box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2);
+  }
+
+  .estado-muy_inmaduro {
+    border-color: #f59e0b;
+    color: #92400e;
+    background: #fef3c7;
+  }
+
+  .estado-inmaduro {
+    border-color: #3b82f6;
+    color: #1d4ed8;
+    background: #dbeafe;
+  }
+
+  .estado-maduro {
+    border-color: #10b981;
+    color: #065f46;
+    background: #d1fae5;
+  }
+
+  .estado-descartado {
+    border-color: #ef4444;
+    color: #991b1b;
+    background: #fee2e2;
+    text-decoration: line-through;
+  }
+
+  .ovocito-edit-form .form-row {
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 15px;
+    margin-bottom: 15px;
+  }
+
+  .ovocito-edit-form .form-group {
+    margin-bottom: 12px;
+  }
+
+  .ovocito-edit-form .form-actions {
+    margin-top: 10px;
+    text-align: right;
+  }
+
+  .btn-guardar-ovocito {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.6rem 1.5rem;
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    color: white;
+    text-decoration: none;
+    border-radius: 10px;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    transition: all 0.25s ease;
+  }
+
+  .btn-guardar-ovocito:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.35);
+  }
+
+  .subsection-title {
+    font-size: 0.95em;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 10px;
+  }
+
+  .observaciones-box {
+    background: #f9fafb;
+    border-radius: 10px;
+    padding: 15px 18px;
+    border: 1px solid #e5e7eb;
+    font-size: 0.95em;
+    white-space: pre-line;
+  }
+
+  @media (max-width: 768px) {
+    .ovocito-edit-form .form-row {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+{% endblock %}

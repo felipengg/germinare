@@ -1,0 +1,70 @@
+<div class="detail-section" style="margin-top: 25px;">
+  <div class="section-title">
+    <span class="icon">⚙️</span>
+    <span>Acciones del ovocito</span>
+  </div>
+
+  {% if error_estado %}
+    <div class="helper-text" style="color:#b91c1c;">{{ error_estado }}</div>
+  {% endif %}
+
+  {% if mostrar_guardar %}
+    <form method="post" action="{% url 'main:guardar_ovocito' ovocito.id %}">
+      {% csrf_token %}
+      <button class="btn-guardar-ovocito">🧊 Guardar en criopreservación</button>
+    </form>
+  {% endif %}
+
+  <form method="post" action="{% url 'main:consultar_ovocito' ovocito.id %}" style="margin-top:10px;">
+    {% csrf_token %}
+    <button class="btn-guardar-ovocito" style="background:#3b82f6;">
+      🔍 Consultar ubicación
+    </button>
+  </form>
+
+  {% if mostrar_liberar %}
+    <form method="post" action="{% url 'main:liberar_ovocito' ovocito.id %}" style="margin-top:10px;">
+      {% csrf_token %}
+      <button class="btn-guardar-ovocito" style="background:#dc2626;">
+        🔓 Liberar posición
+      </button>
+    </form>
+  {% endif %}
+
+  {% if ovocito.estado_actual == "muy_inmaduro" %}
+    <form method="post" action="{% url 'main:tratar_inmaduro' ovocito.id %}" style="margin-top:10px;">
+      {% csrf_token %}
+      <button class="btn-guardar-ovocito" style="background:#f59e0b;">
+        🔥 Tratar como inmaduro
+      </button>
+    </form>
+  {% endif %}
+
+
+
+  {% if ovocito.estado_actual == "inmaduro" %}
+    <form method="post" action="{% url 'main:madurar_ovocito' ovocito.id %}" style="margin-top:10px;">
+      {% csrf_token %}
+      <button class="btn-guardar-ovocito" style="background:#f59e0b;">
+        🔥 Iniciar maduración
+      </button>
+    </form>
+
+  {% endif %}
+
+  <form method="post" action="{% url 'main:descartar_ovocito' ovocito.id %}" style="margin-top:10px;">
+    {% csrf_token %}
+    <button class="btn-guardar-ovocito" style="background:#991b1b;">
+      🗑 Descartar ovocito
+    </button>
+  </form>
+
+  {% if ovocito.estado_actual == "madurando" %}
+    <form method="post" action="{% url 'main:terminar_maduracion' ovocito.id %}" style="margin-top:10px;">
+      {% csrf_token %}
+      <button class="btn-guardar-ovocito" style="background:#10b981;">
+        ✔ Terminar maduración
+      </button>
+    </form>
+  {% endif %}
+</div>

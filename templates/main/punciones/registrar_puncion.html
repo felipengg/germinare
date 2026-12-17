@@ -1,0 +1,305 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+  /* Copiado del estilo que me pasaste, adaptado al contexto */
+
+  .page-header {
+    margin-bottom: 30px;
+  }
+
+  .page-header h1 {
+    color: var(--primary-color);
+    font-size: 2rem;
+    margin-bottom: 10px;
+  }
+
+  .page-header .paciente-info {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 15px;
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+    border-radius: var(--radius-md);
+    margin-top: 15px;
+  }
+
+  .paciente-avatar {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: 600;
+    font-size: 1.2rem;
+  }
+
+  .paciente-details .nombre {
+    font-weight: 600;
+    color: var(--text-primary);
+    font-size: 1.1rem;
+  }
+
+  .paciente-details .meta {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+  }
+
+  .form-section {
+    background: white;
+    padding: 30px;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    margin-bottom: 25px;
+  }
+
+  .form-section h3 {
+    color: var(--primary-color);
+    font-size: 1.3rem;
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--border-light);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .form-section h3::before {
+    content: attr(data-icon);
+    font-size: 1.5rem;
+  }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-bottom: 20px;
+  }
+
+  .form-row.three-col {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+
+  .form-row.full-width {
+    grid-template-columns: 1fr;
+  }
+
+  .form-actions {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    margin-top: 30px;
+    padding-top: 25px;
+    border-top: 2px solid var(--border-light);
+  }
+
+  .helper-text {
+    font-size: 0.875rem;
+    color: var(--text-tertiary);
+    margin-top: 5px;
+    display: block;
+  }
+
+  .ovocito-card {
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--border-light);
+  }
+
+  .ovocito-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    font-weight: 600;
+    color: var(--text-secondary);
+  }
+
+  .btn-add-ovocito {
+    margin-top: 10px;
+  }
+
+  @media (max-width: 768px) {
+    .form-row,
+    .form-row.three-col {
+      grid-template-columns: 1fr;
+    }
+
+    .form-section {
+      padding: 20px;
+    }
+
+    .form-actions {
+      flex-direction: column;
+    }
+  }
+</style>
+
+<div class="page-header">
+  <h1>Registrar punción</h1>
+
+  <div class="paciente-info">
+    <div class="paciente-avatar">
+      {{ paciente_tratamiento.nombre|first|upper }}{{ paciente_tratamiento.apellido|first|upper }}
+    </div>
+    <div class="paciente-details">
+      <div class="nombre">
+        {{ paciente_tratamiento.get_nombre_completo }}
+      </div>
+      <div class="meta">
+        DNI: {{ paciente_tratamiento.dni }} ·
+        Edad: {{ paciente_tratamiento.get_edad }} años
+      </div>
+    </div>
+  </div>
+</div>
+
+<form method="post">
+  {% csrf_token %}
+
+  <!-- Sección datos de la punción -->
+  <div class="form-section">
+    <h3 data-icon="🩺">Datos de la punción</h3>
+
+    {{ p_form.non_field_errors }}
+
+    <div class="form-row three-col">
+      <div class="form-group">
+        {{ p_form.fecha.label_tag }}
+        {{ p_form.fecha }}
+      </div>
+      <div class="form-group">
+        {{ p_form.hora.label_tag }}
+        {{ p_form.hora }}
+      </div>
+      <div class="form-group">
+        {{ p_form.numero_quirofano.label_tag }}
+        {{ p_form.numero_quirofano }}
+        <span class="helper-text">Ej: Q1, Q2, 3B, etc.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sección ovocitos -->
+  <div class="form-section">
+    <h3 data-icon="🧬">
+      Ovocitos obtenidos
+      <span class="optional-badge">Cantidad variable</span>
+    </h3>
+
+    {{ formset.management_form }}
+
+    <div id="ovocitos-container">
+      {% for form in formset %}
+        <div class="card ovocito-card mb-3 p-3">
+          {{ form.non_field_errors }}
+          <div class="ovocito-header">
+            <span>Ovocito {{ forloop.counter }}</span>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              {{ form.estado_inicial.label_tag }}
+              {{ form.estado_inicial }}
+            </div>
+            <div class="form-group">
+              {{ form.observaciones.label_tag }}
+              {{ form.observaciones }}
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+
+    <!-- Template oculto para nuevos ovocitos -->
+    <div id="empty-form-template" style="display: none;">
+      <div class="card ovocito-card mb-3 p-3">
+        {{ formset.empty_form.non_field_errors }}
+        <div class="ovocito-header">
+          <span>Ovocito __numero__</span>
+          <button type="button" class="btn btn-sm btn-outline-danger btn-remove-ovocito">
+            Quitar
+          </button>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            {{ formset.empty_form.estado_inicial.label_tag }}
+            {{ formset.empty_form.estado_inicial }}
+          </div>
+          <div class="form-group">
+            {{ formset.empty_form.observaciones.label_tag }}
+            {{ formset.empty_form.observaciones }}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <button
+      type="button"
+      id="add-ovocito"
+      class="btn btn-outline-primary btn-add-ovocito">
+      + Agregar ovocito
+    </button>
+
+    <span class="helper-text">
+      Podés agregar tantos ovocitos como haga falta. Los identificadores se generan automáticamente.
+    </span>
+  </div>
+
+  <div class="form-section">
+    <div class="form-actions">
+      <a href="{% url 'main:detalle_tratamiento' tratamiento.id_tratamiento %}" class="btn btn-outline-secondary">
+        Cancelar
+      </a>
+      <button type="submit" class="btn btn-success">
+        Guardar punción
+      </button>
+    </div>
+  </div>
+</form>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const addBtn = document.getElementById("add-ovocito");
+    const container = document.getElementById("ovocitos-container");
+    const emptyTemplate = document.getElementById("empty-form-template").innerHTML;
+
+    // input TOTAL_FORMS del formset
+    const totalFormsInput = document.getElementById("id_{{ formset.prefix }}-TOTAL_FORMS");
+
+    function attachRemoveHandlers() {
+      container.querySelectorAll(".btn-remove-ovocito").forEach(function (btn) {
+        btn.onclick = function () {
+          const card = btn.closest(".ovocito-card");
+          card.remove();
+          // No decremento TOTAL_FORMS porque para Django cada índice ya reservado existe,
+          // pero como solo agregamos (no reusamos índices) está OK. Si querés ser
+          // ultra prolijo se puede recalcular índices, pero no es necesario mientras
+          // solo agreguemos en este formulario.
+        };
+      });
+    }
+
+    addBtn.addEventListener("click", function () {
+      let formIndex = parseInt(totalFormsInput.value, 10);
+
+      // Reemplazar __prefix__ por el índice y __numero__ para mostrar orden humano
+      let newFormHtml = emptyTemplate
+        .replace(/__prefix__/g, formIndex)
+        .replace(/__numero__/g, formIndex + 1);
+
+      container.insertAdjacentHTML("beforeend", newFormHtml);
+
+      totalFormsInput.value = formIndex + 1;
+      attachRemoveHandlers();
+    });
+
+    // Si querés que los que vienen por defecto también puedan eliminarse:
+    attachRemoveHandlers();
+  });
+</script>
+
+{% endblock %}

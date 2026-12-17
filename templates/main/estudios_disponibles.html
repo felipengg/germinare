@@ -1,0 +1,318 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Estudios Disponibles{% endblock %}
+
+{% block extra_css %}
+<style>
+  .estudios-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+
+  .page-header {
+    margin-bottom: 30px;
+    padding-bottom: 20px;
+    border-bottom: 2px solid var(--primary-color);
+  }
+
+  .page-header h1 {
+    color: var(--primary-color);
+    font-size: 2rem;
+    margin-bottom: 10px;
+  }
+
+  .page-header p {
+    color: #666;
+    font-size: 1rem;
+  }
+
+  .estudios-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 25px;
+    margin-top: 30px;
+  }
+
+  .estudio-card {
+    background: white;
+    padding: 25px;
+    border-radius: var(--radius-lg);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+  }
+
+  .estudio-card:hover {
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+    transform: translateY(-2px);
+  }
+
+  .estudio-header {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 20px;
+    padding-bottom: 15px;
+    border-bottom: 2px solid var(--primary-color);
+  }
+
+  .estudio-icon {
+    font-size: 2.5rem;
+  }
+
+  .estudio-title {
+    flex: 1;
+  }
+
+  .estudio-title h3 {
+    color: var(--primary-color);
+    font-size: 1.3rem;
+    margin: 0 0 5px 0;
+  }
+
+  .estudio-count {
+    font-size: 0.9rem;
+    color: #666;
+  }
+
+  .estudios-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    max-height: 400px;
+    overflow-y: auto;
+  }
+
+  .estudios-list li {
+    padding: 12px 15px;
+    border-bottom: 1px solid #f0f0f0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: background-color 0.2s ease;
+  }
+
+  .estudios-list li:hover {
+    background-color: #f8f9fa;
+  }
+
+  .estudios-list li:last-child {
+    border-bottom: none;
+  }
+
+  .estudios-list li::before {
+    content: "•";
+    color: var(--primary-color);
+    font-weight: bold;
+    font-size: 1.5rem;
+  }
+
+  .loading-state,
+  .error-state {
+    text-align: center;
+    padding: 40px;
+    color: #666;
+  }
+
+  .loading-state {
+    color: var(--primary-color);
+  }
+
+  .error-state {
+    color: #dc3545;
+  }
+
+  .estudios-list::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  .estudios-list::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 3px;
+  }
+
+  .estudios-list::-webkit-scrollbar-thumb {
+    background: #888;
+    border-radius: 3px;
+  }
+
+  .estudios-list::-webkit-scrollbar-thumb:hover {
+    background: #555;
+  }
+
+  .info-banner {
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+    padding: 20px;
+    border-radius: var(--radius-md);
+    margin-bottom: 25px;
+    border-left: 4px solid var(--primary-color);
+  }
+
+  .info-banner p {
+    margin: 0;
+    color: #333;
+    font-size: 0.95rem;
+  }
+
+  @media (max-width: 768px) {
+    .estudios-container {
+      padding: 10px;
+    }
+
+    .estudios-grid {
+      grid-template-columns: 1fr;
+      gap: 15px;
+    }
+
+    .estudio-card {
+      padding: 20px;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="estudios-container">
+  <div class="page-header">
+    <h1>
+      <i class="fas fa-flask icon"></i>
+      Estudios Disponibles
+    </h1>
+    <p>Consulta todos los estudios y análisis disponibles para ordenar a los pacientes</p>
+  </div>
+
+  <div class="info-banner">
+    <p>
+      💡 <strong>Información:</strong> Estos son todos los estudios que puede ordenar en las consultas médicas. 
+      Para generar una orden médica, diríjase a la sección de consultas del paciente.
+    </p>
+  </div>
+
+  <div class="estudios-grid" id="estudiosGrid">
+    <div class="loading-state">
+      <i class="fas fa-spinner fa-spin" style="font-size: 3rem; margin-bottom: 15px;"></i>
+      <p>Cargando estudios disponibles...</p>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const estudiosGrid = document.getElementById('estudiosGrid');
+
+const tiposEstudios = [
+  {
+    key: 'estudios_prequirurgicos',
+    nombre: 'Estudios Prequirúrgicos',
+    icon: '🏥',
+    descripcion: 'Análisis requeridos antes de procedimientos quirúrgicos'
+  },
+  {
+    key: 'estudios_hormonales',
+    nombre: 'Estudios Hormonales',
+    icon: '💉',
+    descripcion: 'Determinaciones de niveles hormonales'
+  },
+  {
+    key: 'estudios_ginecologicos',
+    nombre: 'Estudios Ginecológicos',
+    icon: '🔬',
+    descripcion: 'Análisis específicos de ginecología'
+  },
+  {
+    key: 'estudios_semen',
+    nombre: 'Estudios de Semen',
+    icon: '🧪',
+    descripcion: 'Análisis de calidad y características del semen'
+  }
+];
+
+async function cargarEstudios() {
+  estudiosGrid.innerHTML = `
+    <div class="loading-state">
+      <i class="fas fa-spinner fa-spin" style="font-size: 3rem; margin-bottom: 15px;"></i>
+      <p>Cargando estudios disponibles...</p>
+    </div>
+  `;
+
+  try {
+    const url = new URL('/api/estudios/disponibles/', window.location.origin);
+    const response = await fetch(url);
+    
+    if (!response.ok) {
+      throw new Error('Error al cargar los estudios');
+    }
+    
+    const data = await response.json();
+    
+    if (!data.success) {
+      throw new Error(data.error || 'Error desconocido');
+    }
+    
+    mostrarEstudios(data.estudios);
+    
+  } catch (error) {
+    console.error('Error al cargar estudios:', error);
+    estudiosGrid.innerHTML = `
+      <div class="error-state">
+        <i class="fas fa-exclamation-triangle" style="font-size: 3rem; margin-bottom: 15px;"></i>
+        <p>Error al cargar los estudios disponibles</p>
+        <p style="font-size: 0.9rem; margin-top: 10px;">${error.message}</p>
+        <button onclick="cargarEstudios()" style="margin-top: 15px; padding: 10px 20px; background: var(--primary-color); color: white; border: none; border-radius: 4px; cursor: pointer;">
+          Reintentar
+        </button>
+      </div>
+    `;
+  }
+}
+
+function mostrarEstudios(estudiosData) {
+  if (!estudiosData || Object.keys(estudiosData).length === 0) {
+    estudiosGrid.innerHTML = `
+      <div class="error-state">
+        <i class="fas fa-flask" style="font-size: 3rem; color: #ddd; margin-bottom: 15px;"></i>
+        <p>No se encontraron estudios disponibles</p>
+      </div>
+    `;
+    return;
+  }
+
+  let html = '';
+  
+  tiposEstudios.forEach(tipo => {
+    const estudios = estudiosData[tipo.key] || [];
+    
+    html += `
+      <div class="estudio-card">
+        <div class="estudio-header">
+          <div class="estudio-icon">${tipo.icon}</div>
+          <div class="estudio-title">
+            <h3>${tipo.nombre}</h3>
+            <div class="estudio-count">${estudios.length} estudio${estudios.length !== 1 ? 's' : ''} disponible${estudios.length !== 1 ? 's' : ''}</div>
+          </div>
+        </div>
+        
+        ${estudios.length > 0 ? `
+          <ul class="estudios-list">
+            ${estudios.map(estudio => `
+              <li>${estudio.nombre || estudio.descripcion || 'Sin nombre'}</li>
+            `).join('')}
+          </ul>
+        ` : `
+          <p style="text-align: center; color: #999; padding: 20px;">
+            No hay estudios disponibles en esta categoría
+          </p>
+        `}
+      </div>
+    `;
+  });
+  
+  estudiosGrid.innerHTML = html;
+}
+
+// Cargar estudios al cargar la página
+document.addEventListener('DOMContentLoaded', cargarEstudios);
+</script>
+{% endblock %}

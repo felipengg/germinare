@@ -1,0 +1,455 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Mis Revisiones - Germinare{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/calendar.css' %}">
+<link rel="stylesheet" href="{% static 'css/modal.css' %}">
+<style>
+  .page-header {
+    margin-bottom: 30px;
+  }
+
+  .page-header h1 {
+    color: #333;
+    font-size: 2em;
+    margin-bottom: 5px;
+  }
+
+  .page-header .subtitle {
+    color: #666;
+    font-size: 1.1em;
+  }
+
+  .revision-card {
+    background: white;
+    border-radius: 12px;
+    padding: 25px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    transition: all 0.3s;
+  }
+
+  .revision-card:hover {
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    transform: translateY(-2px);
+  }
+
+  .revision-card.pendiente {
+    border-left: 5px solid #667eea;
+  }
+
+  .revision-card.completada {
+    border-left: 5px solid #48bb78;
+    opacity: 0.9;
+  }
+
+  .revision-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+  }
+
+  .revision-fecha {
+    font-size: 1.5em;
+    font-weight: 700;
+    color: #667eea;
+  }
+
+  .revision-badge {
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-weight: 600;
+    font-size: 0.9em;
+  }
+
+  .badge-pendiente {
+    background: #fef3c7;
+    color: #92400e;
+  }
+
+  .badge-con-turno {
+    background: #d1fae5;
+    color: #065f46;
+  }
+
+  .badge-completada {
+    background: #d1fae5;
+    color: #065f46;
+  }
+
+  .revision-info {
+    display: grid;
+    gap: 12px;
+    margin-bottom: 15px;
+  }
+
+  .info-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #4a5568;
+  }
+
+  .info-item .icon {
+    font-size: 1.2em;
+  }
+
+  .btn-sacar-turno {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 12px 24px;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .btn-sacar-turno:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  }
+
+  .empty-state .icon {
+    font-size: 5em;
+    margin-bottom: 20px;
+    opacity: 0.5;
+  }
+
+  .empty-state h2 {
+    color: #4a5568;
+    margin-bottom: 10px;
+  }
+
+  .empty-state p {
+    color: #718096;
+  }
+
+  .section-divider {
+    margin: 40px 0;
+    border-top: 2px solid #e2e8f0;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>📅 Mis Revisiones de Seguimiento</h1>
+  <p class="subtitle">Agenda tus citas de revisión con tu médico tratante</p>
+</div>
+
+{% if tiene_revisiones %}
+  <!-- Revisiones Pendientes -->
+  <div style="margin-bottom: 40px;">
+    <h2 style="color: #333; margin-bottom: 20px; display: flex; align-items: center; gap: 10px;">
+      <span>⏳</span>
+      <span>Revisiones Pendientes</span>
+      <span style="background: #fef3c7; color: #92400e; padding: 4px 12px; border-radius: 12px; font-size: 0.8em;">
+        {{ revisiones_pendientes.count }}
+      </span>
+    </h2>
+
+    {% for item in revisiones_pendientes %}
+      <div class="revision-card pendiente">
+        <div class="revision-header">
+          <div class="revision-fecha">
+            📅 {{ item.revision.fecha_revision|date:"d/m/Y" }}
+          </div>
+          {% if item.tiene_turno %}
+            <span class="revision-badge badge-con-turno">✓ Turno Agendado</span>
+          {% else %}
+            <span class="revision-badge badge-pendiente">⚠️ Sin Turno</span>
+          {% endif %}
+        </div>
+
+        <div class="revision-info">
+          <div class="info-item">
+            <span class="icon">👨‍⚕️</span>
+            <strong>Médico:</strong> Dr./Dra. {{ item.revision.medico.get_nombre_completo }}
+          </div>
+          <div class="info-item">
+            <span class="icon">🏥</span>
+            <strong>Tratamiento:</strong> #{{ item.revision.tratamiento.id_tratamiento }}
+          </div>
+          {% if item.tiene_turno %}
+            <div class="info-item" style="color: #065f46;">
+              <span class="icon">✅</span>
+              <strong>Turno confirmado:</strong> {{ item.revision.fecha_revision|date:"d/m/Y" }} a las {{ item.info_turno.hora }}
+            </div>
+            <div class="info-item" style="color: #666; font-size: 0.9em;">
+              <span class="icon">ℹ️</span>
+              Ya tienes un turno agendado para esta fecha. Asegúrate de asistir.
+            </div>
+          {% else %}
+            <div class="info-item">
+              <span class="icon">💡</span>
+              <strong>Acción requerida:</strong> Debe sacar un turno para esta fecha
+            </div>
+          {% endif %}
+        </div>
+
+        {% if not item.tiene_turno %}
+          <button 
+            class="btn-sacar-turno" 
+            onclick="abrirCalendarioTurnos('{{ item.revision.id }}', '{{ item.revision.fecha_revision|date:'Y-m-d' }}', '{{ item.revision.medico.id }}')"
+          >
+            <span>📆</span>
+            <span>Sacar Turno para esta Fecha</span>
+          </button>
+        {% else %}
+          <button 
+            class="btn-sacar-turno" 
+            style="background: #e2e8f0; color: #4a5568; cursor: not-allowed;"
+            disabled
+          >
+            <span>✓</span>
+            <span>Turno ya Agendado</span>
+          </button>
+        {% endif %}
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="empty-state">
+    <div class="icon">✅</div>
+    <h2>No tienes revisiones pendientes</h2>
+    <p>Cuando tu médico programe revisiones de seguimiento, aparecerán aquí.</p>
+  </div>
+{% endif %}
+
+{% if revisiones_completadas %}
+  <div class="section-divider"></div>
+
+  <!-- Revisiones Completadas -->
+  <div>
+    <h2 style="color: #333; margin-bottom: 20px; display: flex; align-items: center; gap: 10px;">
+      <span>✅</span>
+      <span>Revisiones Completadas</span>
+      <span style="background: #d1fae5; color: #065f46; padding: 4px 12px; border-radius: 12px; font-size: 0.8em;">
+        {{ revisiones_completadas.count }}
+      </span>
+    </h2>
+
+    {% for revision in revisiones_completadas %}
+      <div class="revision-card completada">
+        <div class="revision-header">
+          <div class="revision-fecha" style="color: #48bb78;">
+            ✓ {{ revision.fecha_revision|date:"d/m/Y" }}
+          </div>
+          <span class="revision-badge badge-completada">Completada</span>
+        </div>
+
+        <div class="revision-info">
+          <div class="info-item">
+            <span class="icon">👨‍⚕️</span>
+            <strong>Médico:</strong> Dr./Dra. {{ revision.medico.get_nombre_completo }}
+          </div>
+          <div class="info-item">
+            <span class="icon">📅</span>
+            <strong>Realizada el:</strong> {{ revision.fecha_realizacion|date:"d/m/Y H:i" }}hs
+          </div>
+          {% if revision.observaciones %}
+          <div class="info-item">
+            <span class="icon">📝</span>
+            <strong>Observaciones:</strong> {{ revision.observaciones|truncatewords:20 }}
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% endif %}
+
+<!-- Modal para calendario de turnos -->
+<div id="modalCalendarioTurnos" class="modal-overlay" style="display: none;">
+  <div class="modal-content" style="max-width: 900px;">
+    <div class="modal-header">
+      <h2 id="modalTitulo">Seleccionar Horario de Turno</h2>
+      <button class="modal-close" onclick="cerrarModal()">×</button>
+    </div>
+    <div class="modal-body">
+      <div id="infoRevision" style="background: #f0f9ff; padding: 15px; border-radius: 8px; margin-bottom: 20px; border-left: 4px solid #3b82f6;">
+        <!-- Info de la revisión -->
+      </div>
+
+      <div id="loadingTurnos" style="display: none; text-align: center; padding: 40px;">
+        <div style="color: #667eea; font-size: 1.2em;">⏳ Cargando turnos disponibles...</div>
+      </div>
+
+      <div id="errorTurnos" style="display: none; background: #fff2f0; border: 1px solid #ffccc7; padding: 20px; border-radius: 8px; color: #cf1322;">
+        <strong>Error:</strong> <span id="errorMensaje"></span>
+      </div>
+
+      <div id="contenedorTurnos">
+        <!-- Los turnos se cargarán dinámicamente aquí -->
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  let revisionActual = null;
+  let fechaRevision = null;
+  let medicoId = null;
+
+  function abrirCalendarioTurnos(revisionId, fecha, idMedico) {
+    revisionActual = revisionId;
+    fechaRevision = fecha;
+    medicoId = idMedico;
+
+    // Mostrar modal
+    document.getElementById('modalCalendarioTurnos').style.display = 'flex';
+
+    // Actualizar título y info
+    const fechaFormat = new Date(fecha + 'T00:00:00').toLocaleDateString('es-AR', { 
+      weekday: 'long', 
+      year: 'numeric', 
+      month: 'long', 
+      day: 'numeric' 
+    });
+
+    document.getElementById('infoRevision').innerHTML = `
+      <strong>📅 Revisión programada para:</strong> ${fechaFormat}<br>
+      <strong>💡 Instrucciones:</strong> Seleccione un horario disponible en esta fecha para su revisión de seguimiento.
+    `;
+
+    // Cargar turnos del médico para esa fecha
+    cargarTurnosDisponibles(idMedico, fecha);
+  }
+
+  function cerrarModal() {
+    document.getElementById('modalCalendarioTurnos').style.display = 'none';
+    revisionActual = null;
+    fechaRevision = null;
+    medicoId = null;
+  }
+
+  async function cargarTurnosDisponibles(idMedico, fecha) {
+    const loadingDiv = document.getElementById('loadingTurnos');
+    const errorDiv = document.getElementById('errorTurnos');
+    const contenedor = document.getElementById('contenedorTurnos');
+
+    loadingDiv.style.display = 'block';
+    errorDiv.style.display = 'none';
+    contenedor.innerHTML = '';
+
+    try {
+      const response = await fetch(`/api/turnos/medico/${idMedico}/libres/`);
+      const data = await response.json();
+
+      loadingDiv.style.display = 'none';
+
+      if (data.success && data.turnos && data.turnos.length > 0) {
+        // Filtrar turnos para la fecha específica
+        const turnosFecha = data.turnos.filter(turno => {
+          const turnoFecha = turno.fecha_hora.split('T')[0];
+          return turnoFecha === fecha;
+        });
+
+        if (turnosFecha.length > 0) {
+          mostrarTurnosDisponibles(turnosFecha);
+        } else {
+          contenedor.innerHTML = `
+            <div style="text-align: center; padding: 40px; color: #999;">
+              <div style="font-size: 3em; margin-bottom: 15px;">📅</div>
+              <h3>No hay turnos disponibles para esta fecha</h3>
+              <p style="margin-top: 10px;">Por favor contacte a su médico para coordinar un horario.</p>
+            </div>
+          `;
+        }
+      } else {
+        contenedor.innerHTML = '<div style="text-align: center; padding: 40px; color: #999;"><p>No hay turnos disponibles</p></div>';
+      }
+    } catch (error) {
+      loadingDiv.style.display = 'none';
+      errorDiv.style.display = 'block';
+      document.getElementById('errorMensaje').textContent = 'Error al cargar turnos: ' + error.message;
+    }
+  }
+
+  function mostrarTurnosDisponibles(turnos) {
+    const contenedor = document.getElementById('contenedorTurnos');
+    
+    let html = '<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 15px;">';
+    
+    turnos.forEach(turno => {
+      const fecha = new Date(turno.fecha_hora);
+      const hora = fecha.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
+      
+      html += `
+        <div style="background: #f7fafc; border: 2px solid #e2e8f0; border-radius: 10px; padding: 20px; text-align: center; cursor: pointer; transition: all 0.3s;"
+             onmouseover="this.style.borderColor='#667eea'; this.style.background='#f0f0ff';"
+             onmouseout="this.style.borderColor='#e2e8f0'; this.style.background='#f7fafc';"
+             onclick="reservarTurno('${turno.id}', '${hora}')">
+          <div style="font-size: 2em; margin-bottom: 10px;">🕐</div>
+          <div style="font-size: 1.3em; font-weight: 700; color: #667eea;">${hora}</div>
+          <div style="margin-top: 10px; font-size: 0.9em; color: #666;">Click para reservar</div>
+        </div>
+      `;
+    });
+    
+    html += '</div>';
+    contenedor.innerHTML = html;
+  }
+
+  async function reservarTurno(turnoId, hora) {
+    if (!confirm(`¿Confirma que desea reservar el turno para las ${hora}?`)) {
+      return;
+    }
+
+    try {
+      const response = await fetch('/api/turnos/reservar/', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRFToken': '{{ csrf_token }}'
+        },
+        body: JSON.stringify({
+          id_turno: turnoId,
+          id_paciente: {{ paciente.id }}
+        })
+      });
+
+      const data = await response.json();
+
+      if (data.success) {
+        alert(`✅ Turno reservado exitosamente para las ${hora}\n\nNo olvide asistir a su revisión.`);
+        cerrarModal();
+        location.reload(); // Recargar para actualizar el estado
+      } else {
+        alert('❌ Error al reservar el turno: ' + (data.error || 'Error desconocido'));
+      }
+    } catch (error) {
+      alert('❌ Error de conexión: ' + error.message);
+    }
+  }
+
+  // Cerrar modal con ESC
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+      cerrarModal();
+    }
+  });
+
+  // Cerrar modal al hacer click fuera
+  document.getElementById('modalCalendarioTurnos').addEventListener('click', function(e) {
+    if (e.target === this) {
+      cerrarModal();
+    }
+  });
+</script>
+{% endblock %}

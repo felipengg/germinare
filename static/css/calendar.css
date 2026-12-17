@@ -1,0 +1,305 @@
+/* ================================================
+   SISTEMA DE CALENDARIO REUTILIZABLE
+   ================================================ */
+
+/* Contenedor principal del calendario */
+.calendar-container {
+  background: white;
+  padding: 20px;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+
+/* Encabezado del calendario (título y navegación) */
+.calendar-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  padding-bottom: 15px;
+  border-bottom: 2px solid #f0f0f0;
+}
+
+.calendar-header h3 {
+  margin: 0;
+  color: #333;
+  font-size: 1.5em;
+}
+
+/* Botones de navegación */
+.calendar-nav {
+  display: flex;
+  gap: 10px;
+}
+
+.calendar-nav button {
+  padding: 8px 15px;
+  background: #667eea;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: background 0.3s;
+}
+
+.calendar-nav button:hover {
+  background: #5568d3;
+}
+
+/* Días de la semana (encabezado) */
+.calendar-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.calendar-weekday {
+  text-align: center;
+  font-weight: 600;
+  color: #667eea;
+  padding: 10px;
+  background: #f8f9ff;
+  border-radius: 5px;
+  font-size: 0.9em;
+}
+
+/* Grid de días del mes */
+.calendar-days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 10px;
+}
+
+/* Celda de día individual */
+.calendar-day {
+  height: 120px;
+  padding: 10px;
+  border: 2px solid #f0f0f0;
+  border-radius: 8px;
+  position: relative;
+  background: white;
+  transition: all 0.3s;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.calendar-day:hover {
+  border-color: #667eea;
+  box-shadow: 0 2px 8px rgba(102, 126, 234, 0.2);
+}
+
+/* Días con turnos - tooltip al hover */
+.calendar-day.has-turnos::after {
+  content: '👆 Click para detalles';
+  position: absolute;
+  bottom: 3px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(102, 126, 234, 0.8);
+  color: white;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 0.65em;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.3s;
+  pointer-events: none;
+}
+
+.calendar-day.has-turnos:hover::after {
+  opacity: 1;
+}
+
+/* Días de otros meses */
+.calendar-day.other-month {
+  background: #fafafa;
+  opacity: 0.5;
+  cursor: default;
+}
+
+.calendar-day.other-month:hover {
+  border-color: #f0f0f0;
+  box-shadow: none;
+}
+
+/* Número del día */
+.calendar-day-number {
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 8px;
+  font-size: 0.95em;
+}
+
+/* Día actual (today) */
+.calendar-day.today .calendar-day-number {
+  background: #667eea;
+  color: white;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Contenedor de turnos en cada día */
+.calendar-day-turno {
+  padding: 6px 8px;
+  border-radius: 4px;
+  font-size: 0.85em;
+  margin-bottom: 4px;
+  cursor: pointer;
+  transition: transform 0.2s;
+  font-weight: 600;
+}
+
+.calendar-day-turno:hover {
+  transform: scale(1.05);
+}
+
+/* Turno libre (disponible) */
+.calendar-day-turno.libre {
+  background: #e6f7e6;
+  border-left: 3px solid #52c41a;
+  color: #2d6a2d;
+}
+
+/* Turno ocupado (reservado) */
+.calendar-day-turno.ocupado {
+  background: #ffe6e6;
+  border-left: 3px solid #f5576c;
+  color: #8c2633;
+}
+
+/* Items de turno individuales (legacy support) */
+.turno-item {
+  padding: 6px 8px;
+  border-radius: 4px;
+  font-size: 0.85em;
+  margin-bottom: 4px;
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+
+.turno-item:hover {
+  transform: scale(1.05);
+}
+
+.turno-libre {
+  background: #e6f7e6;
+  border-left: 3px solid #52c41a;
+  color: #2d6a2d;
+}
+
+.turno-ocupado {
+  background: #ffe6e6;
+  border-left: 3px solid #f5576c;
+  color: #8c2633;
+}
+
+.turno-hora {
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+
+.turno-paciente {
+  font-size: 0.8em;
+  opacity: 0.8;
+}
+
+/* Leyenda del calendario */
+.calendar-legend {
+  display: flex;
+  justify-content: center;
+  gap: 30px;
+  margin-top: 20px;
+  padding: 15px;
+  background: #f8f9ff;
+  border-radius: 8px;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.legend-color {
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+}
+
+.legend-color.libre {
+  background: #52c41a;
+}
+
+.legend-color.ocupado {
+  background: #f5576c;
+}
+
+/* ================================================
+   RESPONSIVE - MOBILE
+   ================================================ */
+
+@media (max-width: 768px) {
+  .calendar-days {
+    gap: 5px;
+  }
+  
+  .calendar-day {
+    height: 100px;
+    padding: 5px;
+  }
+  
+  .calendar-day-turno {
+    font-size: 0.7em;
+    padding: 4px;
+  }
+
+  .turno-item {
+    font-size: 0.7em;
+    padding: 4px;
+  }
+
+  .calendar-header {
+    flex-direction: column;
+    gap: 15px;
+  }
+
+  .calendar-nav {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .calendar-nav button {
+    flex: 1;
+    font-size: 0.85em;
+    padding: 6px 10px;
+  }
+}
+
+@media (max-width: 480px) {
+  .calendar-day {
+    height: 80px;
+    padding: 3px;
+  }
+
+  .calendar-day-number {
+    font-size: 0.8em;
+    margin-bottom: 4px;
+  }
+
+  .calendar-day-turno {
+    font-size: 0.65em;
+    padding: 2px 4px;
+  }
+
+  .calendar-legend {
+    flex-direction: column;
+    gap: 10px;
+    padding: 10px;
+  }
+}

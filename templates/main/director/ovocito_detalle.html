@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Detalle de Ovocito{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>🧬 Detalle del Ovocito</h1>
+    <p class="subtitle">Identificador: {{ ovocito.identificador }}</p>
+</div>
+
+<div class="card" style="padding:20px; margin-bottom:20px;">
+    <h2>Información General</h2>
+    <hr>
+    <p><strong>Estado Inicial:</strong> {{ ovocito.get_estado_inicial_display }}</p>
+    <p><strong>Estado Actual:</strong> {{ ovocito.get_estado_actual_display }}</p>
+    <p><strong>Observaciones:</strong> {{ ovocito.observaciones|default:"Sin observaciones" }}</p>
+</div>
+
+<div class="card" style="padding:20px; margin-bottom:20px;">
+    <h2>Punción Asociada</h2>
+    <hr>
+    <p><strong>ID Punción:</strong> {{ ovocito.puncion.id }}</p>
+    <p><strong>Fecha:</strong> {{ ovocito.puncion.fecha }}</p>
+    <p><strong>Hora:</strong> {{ ovocito.puncion.hora }}</p>
+    <p><strong>Quirófano:</strong> {{ ovocito.puncion.numero_quirofano }}</p>
+
+    <a class="btn btn-primary" style="margin-top:12px;"
+        href="{% url 'main:director_puncion_detalle' ovocito.puncion.id %}">
+        Ver Punción
+    </a>
+</div>
+
+<div class="card" style="padding:20px;">
+    <h2>Paciente Asociado</h2>
+    <hr>
+    <p><strong>Nombre:</strong> {{ ovocito.puncion.paciente.get_nombre_completo }}</p>
+    <p><strong>DNI:</strong> {{ ovocito.puncion.paciente.dni }}</p>
+</div>
+
+{% endblock %}

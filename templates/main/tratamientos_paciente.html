@@ -1,0 +1,324 @@
+{% extends 'base.html' %}
+
+{% block title %}Tratamientos de {{ paciente_tratamiento.get_nombre_completo }} - Germinare{% endblock %}
+
+{% block extra_css %}
+<style>
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #667eea;
+    text-decoration: none;
+    font-weight: 500;
+    margin-bottom: 20px;
+    padding: 8px 15px;
+    border-radius: 8px;
+    transition: all 0.2s;
+  }
+  
+  .back-link:hover {
+    background: #f0f0ff;
+    transform: translateX(-5px);
+  }
+  
+  .paciente-header {
+    background: white;
+    padding: 25px 30px;
+    border-radius: 10px;
+    margin-bottom: 30px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  
+  .paciente-info-header {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+  
+  .paciente-avatar-large {
+    width: 70px;
+    height: 70px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: 700;
+    font-size: 2em;
+  }
+  
+  .paciente-details-header h1 {
+    color: #333;
+    margin-bottom: 5px;
+    font-size: 1.8em;
+  }
+  
+  .paciente-meta {
+    color: #666;
+    font-size: 0.95em;
+  }
+  
+  .paciente-meta span {
+    margin-right: 15px;
+  }
+  
+  .stats-summary {
+    text-align: right;
+  }
+  
+  .stats-summary .stat-number {
+    font-size: 2em;
+    font-weight: bold;
+    color: #667eea;
+  }
+  
+  .stats-summary .stat-label {
+    color: #999;
+    font-size: 0.9em;
+  }
+  
+  .tratamientos-grid {
+    display: grid;
+    gap: 20px;
+  }
+  
+  .tratamiento-card {
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  
+  .tratamiento-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+  }
+  
+  .tratamiento-header {
+    padding: 20px 25px;
+    border-bottom: 2px solid #f0f0f0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  
+  .tratamiento-id {
+    font-weight: 600;
+    color: #333;
+    font-size: 1.1em;
+  }
+  
+  .estado-badge {
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-size: 0.85em;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  
+  .estado-activo {
+    background: #d4edda;
+    color: #155724;
+  }
+  
+  .estado-en-proceso {
+    background: #fff3cd;
+    color: #856404;
+  }
+  
+  .estado-completado {
+    background: #cce5ff;
+    color: #004085;
+  }
+  
+  .estado-pausado {
+    background: #f8d7da;
+    color: #721c24;
+  }
+  
+  .estado-finalizado {
+    background: #d1ecf1;
+    color: #0c5460;
+  }
+  
+  .estado-cancelado {
+    background: #f5f5f5;
+    color: #6c757d;
+    text-decoration: line-through;
+  }
+  
+  .tratamiento-body {
+    padding: 25px;
+  }
+  
+  .tratamiento-info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+  }
+  
+  .info-item {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  
+  .info-label {
+    font-size: 0.85em;
+    color: #999;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  
+  .info-value {
+    color: #333;
+    font-weight: 500;
+    font-size: 1.05em;
+  }
+  
+  .consentimiento {
+    margin-top: 20px;
+    padding: 15px;
+    background: #f8f9fa;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  
+  .consentimiento.firmado {
+    background: #d4edda;
+    color: #155724;
+  }
+  
+  .consentimiento.no-firmado {
+    background: #fff3cd;
+    color: #856404;
+  }
+  
+  .empty-state {
+    background: white;
+    padding: 60px 20px;
+    border-radius: 10px;
+    text-align: center;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  }
+  
+  .empty-state .icon {
+    font-size: 4em;
+    margin-bottom: 15px;
+    opacity: 0.3;
+  }
+  
+  .empty-state h3 {
+    color: #666;
+    margin-bottom: 10px;
+  }
+  
+  .empty-state p {
+    color: #999;
+  }
+  
+  @media (max-width: 768px) {
+    .paciente-header {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 20px;
+    }
+    
+    .stats-summary {
+      text-align: left;
+    }
+    
+    .tratamiento-info-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+{% if paciente.es_medico %}
+  <a href="{% url 'main:mis_pacientes' %}" class="back-link">
+    ← Volver a Mis Pacientes
+  </a>
+{% endif %}
+
+<div class="paciente-header">
+  <div class="paciente-info-header">
+    <div class="paciente-avatar-large">
+      {{ paciente_tratamiento.get_nombre_completo|slice:":1"|upper }}
+    </div>
+    <div class="paciente-details-header">
+      <h1>{{ paciente_tratamiento.get_nombre_completo }}</h1>
+      <div class="paciente-meta">
+        <span>📧 {{ paciente_tratamiento.mail }}</span>
+        <span>📞 {{ paciente_tratamiento.telefono }}</span>
+        <span>🆔 DNI: {{ paciente_tratamiento.dni }}</span>
+        <span>🎂 {{ paciente_tratamiento.get_edad }} años</span>
+      </div>
+    </div>
+  </div>
+  <div class="stats-summary">
+    <div class="stat-number">{{ total_tratamientos }}</div>
+    <div class="stat-label">Tratamiento{{ total_tratamientos|pluralize }}</div>
+  </div>
+</div>
+
+<div class="page-header">
+  <h2>Tratamientos del Paciente</h2>
+  <p class="subtitle">Historial completo de tratamientos y sus estados</p>
+</div>
+
+{% if tratamientos %}
+<div class="tratamientos-grid">
+  {% for tratamiento in tratamientos %}
+  <div class="tratamiento-card" style="cursor: pointer;" data-url="{% url 'main:detalle_tratamiento' tratamiento.id_tratamiento %}" onclick="window.location.href=this.getAttribute('data-url')">
+    <div class="tratamiento-header">
+      <span class="tratamiento-id">Tratamiento #{{ tratamiento.id_tratamiento }}</span>
+      <span class="estado-badge {{ tratamiento.get_estado_clase_css }}">
+        {{ tratamiento.get_estado_display }}
+      </span>
+    </div>
+    
+    <div class="tratamiento-body">
+      <div class="tratamiento-info-grid">
+        <div class="info-item">
+          <span class="info-label">Tipo de Tratamiento</span>
+          <span class="info-value">
+            {% if tratamiento.paciente.consultas.first %}
+              {{ tratamiento.paciente.consultas.first.get_objetivo_display }}
+            {% else %}
+              No especificado
+            {% endif %}
+          </span>
+        </div>
+        
+        <div class="info-item">
+          <span class="info-label">Fecha de Inicio</span>
+          <span class="info-value">{{ tratamiento.fecha_inicio|date:"d/m/Y" }}</span>
+        </div>
+      </div>
+      
+      <div style="margin-top: 15px; text-align: center; color: #667eea; font-weight: 500;">
+        Ver detalles completos →
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+  <div class="icon">💊</div>
+  <h3>Sin tratamientos registrados</h3>
+  <p>Este paciente no tiene tratamientos asignados aún.</p>
+</div>
+{% endif %}
+{% endblock %}
