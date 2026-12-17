@@ -1,7 +1,10 @@
 import os
 from pathlib import Path
 
+from dotenv import load_dotenv
+
 BASE_DIR = Path(__file__).resolve().parent.parent
+load_dotenv(BASE_DIR / '.env')
 
 # SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = os.getenv("DJANGO_SECRET_KEY", "germinare-development-only-not-for-deployment")
@@ -100,10 +103,6 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 TURNOS_API_TOKEN = os.getenv("TURNOS_API_TOKEN", "")
 
 ##Api banco de semen
-import os
-from dotenv import load_dotenv
-load_dotenv()
-
 API_URL = os.getenv("API_URL")
 API_TOKEN = os.getenv("API_TOKEN")
 GROUP_ID = os.getenv("GROUP_ID")
